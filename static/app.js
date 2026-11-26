@@ -821,7 +821,10 @@ function marcarTira() {
 function centrarLetra() {
   const tira = $("tira");
   const b = tira.querySelector(`[data-clave="${CSS.escape(practica.letra)}"]`);
-  if (b) tira.scrollTo({ left: b.offsetLeft - tira.clientWidth / 2 + b.offsetWidth / 2 });
+  if (b) {                                            // centrada; offsetLeft no sirve: se mide desde .app, no desde la tira
+    const x = b.getBoundingClientRect().left - tira.getBoundingClientRect().left + tira.scrollLeft;
+    tira.scrollTo({ left: x - tira.clientWidth / 2 + b.offsetWidth / 2 });
+  }
 }
 
 function elegirLetra(c) {
