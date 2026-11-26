@@ -19,6 +19,7 @@ import threading
 import webbrowser
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Any
 
 import uvicorn
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
@@ -44,7 +45,7 @@ class Difusor:
     def __init__(self):
         self._cond = threading.Condition()
         self._n = 0
-        self._estado = None
+        self._estado = ""              # nunca se entrega antes del primer publicar (esperar compara _n)
 
     def publicar(self, estado):
         with self._cond:
@@ -64,10 +65,10 @@ difusor = Difusor()
 comandos = queue.Queue()
 apagar = threading.Event()     # cierre del servidor
 servidor = None
-camara = None                  # CamaraReciente compartida: la consume el proceso y la lee (sin consumir) el video
-traductor = None               # uno para toda la sesión: el texto y las muestras sobreviven a las pausas
-voz = None                     # igual: la voz silenciada sigue silenciada al reanudar
-motor = {"hilo": None, "detener": None}
+camara: CamaraReciente | None = None   # compartida: la consume el proceso y la lee (sin consumir) el video
+traductor: Traductor | None = None     # uno para toda la sesión: el texto y las muestras sobreviven a las pausas
+voz: VozAsincrona | None = None        # igual: la voz silenciada sigue silenciada al reanudar
+motor: dict[str, Any] = {"hilo": None, "detener": None}
 cerrojo_motor = threading.Lock()
 
 
@@ -100,7 +101,8 @@ def pausar_motor(avisar=True):
         if camara is not None:
             camara.cerrar()
             camara = None
-        traductor.gestos.poner_objetivo(traductor.gestos.objetivo)   # sin un gesto a medias al reanudar
+        if traductor is not None:          # lo crea ciclo_de_vida antes del primer iniciar_motor
+            traductor.gestos.poner_objetivo(traductor.gestos.objetivo)   # sin un gesto a medias al reanudar
     if avisar:
         difusor.publicar(json.dumps({"tipo": "pausa"}))
 
@@ -142,6 +144,8 @@ async def _fotogramas_mjpeg():
     """Cada fotograma nuevo de la cámara como una parte JPEG del flujo multipart. Si el navegador va lento, se
     salta fotogramas (siempre el más nuevo). Termina al cerrar el servidor o si la cámara se pierde."""
     visto, cam = 0, camara                   # la de este flujo: al pausar se cierra y el flujo termina
+    if cam is None:                          # video_feed ya lo comprobó; pudo pausarse en medio
+        return
     while not _cerrando():
         paquete = await asyncio.to_thread(cam.leer, visto, 0.5, False)
         if paquete is None:

@@ -25,6 +25,7 @@ Medido en los 12 videos de videos/ (2026-11-04), en los que se basan las reglas:
     CEREZA, con y sin vocabulario. Por eso cada corte queda marcado "origen": "whisper" para revisarlo.
 """
 import argparse
+import io
 import os
 import sys
 import unicodedata
@@ -145,7 +146,8 @@ def leer_manual(ruta):
 
 
 def main():
-    sys.stdout.reconfigure(errors="replace")
+    if isinstance(sys.stdout, io.TextIOWrapper):     # siempre en consola; el tipo declarado es TextIO
+        sys.stdout.reconfigure(errors="replace")
     p = argparse.ArgumentParser(description="Propone cortes para dataset_config.json a partir de la voz de los videos.")
     p.add_argument("--videos", type=Path, default=VIDEOS, help=f"carpeta de los videos (default {VIDEOS.name}/)")
     p.add_argument("--config", type=Path, default=CONFIG, help=f"archivo de cortes (default {CONFIG.name})")

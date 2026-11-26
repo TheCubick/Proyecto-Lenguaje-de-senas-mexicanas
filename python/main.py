@@ -17,16 +17,14 @@ import queue
 import time
 
 import cv2
-import mediapipe as mp
+# = mp.solutions.hands / face_mesh, importados por su ruta real para que Pylance los encuentre
+from mediapipe.python.solutions import face_mesh as mp_face_mesh, hands as mp_hands
 
 from classifier_face import PROCESAR_ROSTRO_CADA, detectar_rostro
 from classifier_hands import LADOS, MAX_MANOS, MODELO_MANOS, ProgresoSuave, detectar_manos
 from traductor import Traductor
 from ui_panel import estado_web, mano_principal, vista_mano
 from voice_engine import VOZ_HABILITADA, PoliticaVoz, VozAsincrona, enviar_a_hardware, limpiar_texto
-
-mp_hands = mp.solutions.hands
-mp_face_mesh = mp.solutions.face_mesh
 
 ACCIONES_TEXTO = ("ESPACIO", "BORRAR", "LIMPIAR")   # Botones / teclas de la interfaz que editan el texto
 
@@ -66,7 +64,7 @@ def capturar(cam, publicar, comandos, detener, traductor=None, voz=None):
     with mp_hands.Hands(static_image_mode=False, max_num_hands=MAX_MANOS, model_complexity=MODELO_MANOS,
                         min_detection_confidence=0.7, min_tracking_confidence=0.6) as hands, \
             mp_face_mesh.FaceMesh(static_image_mode=False, max_num_faces=1, refine_landmarks=False,
-                                  min_detection_confidence=0.5, min_tracking_confidence=0.5) as face_mesh:
+                                    min_detection_confidence=0.5, min_tracking_confidence=0.5) as face_mesh:
         try:
             while not detener.is_set():
                 paquete = cam.leer(visto)              # el más nuevo; los que llegaron mientras procesábamos, no

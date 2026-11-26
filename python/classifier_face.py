@@ -16,6 +16,10 @@ from voice_engine import avisar_una_vez
 FRAMES_CALIBRACION = 45   # Frames con cara neutra para medir la línea base personal (cejas, ojos y pose)
 CARA_ERROR_MAX = 0.018    # Error de reproyección de solvePnP / alto de la cara. Medido: cara visible 0.8-1.4 %;
                           # con las manos encima de la cara 1.7-3.8 %. Por encima, el frame no cuenta (cara tapada)
+LATENCIA_MAX_TAPADO = 0.4  # s entre dos fotogramas de rostro. Con más, el seguimiento de MediaPipe llega atrasado y la
+                          # malla deformada pasa CARA_ERROR_MAX sin ninguna mano (motor del navegador en un Moto G7
+                          # Play, 400-960 ms por fotograma: "Cara tapada" falso). Ese fotograma no cuenta, igual que uno
+                          # con error alto mientras calibra (ni como cara tapada ni como muestra de la cara neutra)
 CALIB_PERCENTIL = 35      # Percentil de la calibración de cejas (ignora frames con cejas ya levantadas)
 CEJAS_UMBRAL = 1.07       # Cejas "arriba" si su altura (compensada por la pose) supera en 7 % la línea base
 CEJAS_UMBRAL_SALIDA = 1.04  # Histéresis: deben bajar de esto para volver a neutro
@@ -92,12 +96,16 @@ def matriz_camara(ancho, alto):
     return np.array([[ancho, 0, ancho / 2], [0, ancho, alto / 2], [0, 0, 1]], dtype=float)
 
 
+SIN_DISTORSION = np.zeros((4, 1), dtype=float)   # lente sin distorsión (lo mismo que None para OpenCV)
+
+
 class EstimadorPoseCabeza:
     """Pose 3D de la cabeza con cv2.solvePnP: empareja puntos rígidos de Face Mesh con su posición en el
     modelo canónico y obtiene la rotación real en grados. Parte de la pose anterior (más estable y rápido)."""
 
     def __init__(self):
-        self.rvec = self.tvec = None
+        self.rvec: np.ndarray | None = None
+        self.tvec: np.ndarray | None = None
 
     def reiniciar(self):
         self.rvec = self.tvec = None
@@ -105,24 +113,26 @@ class EstimadorPoseCabeza:
     def estimar(self, f, ancho, alto):
         K = matriz_camara(ancho, alto)
         img = np.ascontiguousarray(f[list(CARA_PNP), :2], dtype=float)
+        ok, rvec, tvec = False, None, None
         try:
-            if self.rvec is None:
-                ok, rvec, tvec = cv2.solvePnP(MODELO_PNP, img, K, None, flags=cv2.SOLVEPNP_EPNP)
+            if self.rvec is None or self.tvec is None:
+                ok, rvec, tvec = cv2.solvePnP(MODELO_PNP, img, K, SIN_DISTORSION, flags=cv2.SOLVEPNP_EPNP)
                 if ok:
-                    ok, rvec, tvec = cv2.solvePnP(MODELO_PNP, img, K, None, rvec, tvec, True, cv2.SOLVEPNP_ITERATIVE)
+                    ok, rvec, tvec = cv2.solvePnP(MODELO_PNP, img, K, SIN_DISTORSION, rvec, tvec, True,
+                                                  cv2.SOLVEPNP_ITERATIVE)
             else:
-                ok, rvec, tvec = cv2.solvePnP(MODELO_PNP, img, K, None, self.rvec.copy(), self.tvec.copy(), True,
-                                              cv2.SOLVEPNP_ITERATIVE)
+                ok, rvec, tvec = cv2.solvePnP(MODELO_PNP, img, K, SIN_DISTORSION, self.rvec.copy(), self.tvec.copy(),
+                                              True, cv2.SOLVEPNP_ITERATIVE)
         except cv2.error:
             ok = False
-        if not ok or not np.all(np.isfinite(rvec)) or float(tvec[2]) <= 0:
+        if not ok or rvec is None or tvec is None or not np.all(np.isfinite(rvec)) or float(tvec[2]) <= 0:
             self.reiniciar()
             return None
         self.rvec, self.tvec = rvec, tvec
         R, _ = cv2.Rodrigues(rvec)
         frente = -R[:, 2]          # hacia dónde mira la cara (hacia la cámara cuando está de frente)
         arriba = -R[:, 1]
-        proyectados, _ = cv2.projectPoints(MODELO_PNP, rvec, tvec, K, None)
+        proyectados, _ = cv2.projectPoints(MODELO_PNP, rvec, tvec, K, SIN_DISTORSION)
         error = float(np.mean(np.linalg.norm(proyectados[:, 0] - img, axis=1))) / max(dist(f[FRENTE], f[MENTON]), 1.0)
         return PoseCabeza(pitch=math.degrees(math.asin(max(-1.0, min(1.0, float(frente[1]))))),
                           yaw=math.degrees(math.atan2(float(frente[0]), -float(frente[2]))),
@@ -151,8 +161,8 @@ def cejas_esperadas(pose, ancho, alto):
     """Altura de cejas que tendría el modelo canónico (cara neutra) con esta pose, dividida entre la que tiene de
     frente. Es lo que cambia la medida 2D SOLO por inclinar o girar la cabeza (escorzo)."""
     K = matriz_camara(ancho, alto)
-    con_pose, _ = cv2.projectPoints(MODELO_CEJAS, pose.rvec, pose.tvec, K, None)
-    de_frente, _ = cv2.projectPoints(MODELO_CEJAS, np.zeros(3), pose.tvec, K, None)
+    con_pose, _ = cv2.projectPoints(MODELO_CEJAS, pose.rvec, pose.tvec, K, SIN_DISTORSION)
+    de_frente, _ = cv2.projectPoints(MODELO_CEJAS, np.zeros(3), pose.tvec, K, SIN_DISTORSION)
     a = altura_cejas(dict(zip(PUNTOS_CEJAS, con_pose[:, 0])))
     b = altura_cejas(dict(zip(PUNTOS_CEJAS, de_frente[:, 0])))
     return (a / b) if (a and b) else 1.0
@@ -245,6 +255,7 @@ class AnalizadorFacial:
         self.rasgos = None
         self.pose_actual = None
         self.modo = "SIN_ROSTRO"
+        self.t_ultimo = None             # hora del fotograma de rostro anterior (LATENCIA_MAX_TAPADO)
         self.recalibrar()
 
     def recalibrar(self):
@@ -281,21 +292,28 @@ class AnalizadorFacial:
         Devuelve el gesto reconocido en este frame ("PREGUNTA", "NEGACION", "AFIRMACION") o None.
         """
         ancho, alto = tamano
+        lento = self.t_ultimo is not None and t - self.t_ultimo > LATENCIA_MAX_TAPADO
+        self.t_ultimo = t
         pose = self.pose.estimar(puntos, ancho, alto) if puntos is not None else None
+        if pose is not None and pose.error > CARA_ERROR_MAX and (lento or self.base_cejas is None):
+            self.pose.reiniciar()            # malla atrasada o calibrando: no prueba que haya una mano; no cuenta
+            if self.base_cejas is None:
+                self.modo = "CALIBRANDO"
+            return None
         if pose is not None and pose.error > CARA_ERROR_MAX:
             self._perder_rostro()            # una mano tapa la cara: sus puntos no son confiables
             self.pose_actual = pose
             self.modo = "TAPADO"
             return None
         rasgos = calcular_rasgos_faciales(puntos, pose, ancho, alto) if pose is not None else None
-        if rasgos is None:
+        if rasgos is None or pose is None:
             self._perder_rostro()
             self.modo = "SIN_ROSTRO"
             return None
         self.rasgos, self.pose_actual = rasgos, pose
 
         # 1) Calibración de la cara neutra: cejas (percentil bajo), ojos y pose de la cabeza (medianas)
-        if self.base_cejas is None:
+        if self.base_cejas is None or self.base_ojos is None:   # las dos se fijan (y se borran) juntas
             self.muestras_calibracion.append((rasgos["cejas"], rasgos["ojos"], pose.pitch, pose.yaw))
             if len(self.muestras_calibracion) >= FRAMES_CALIBRACION:
                 m = np.array(self.muestras_calibracion)

@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 import cv2
-import mediapipe as mp
+from mediapipe.python.solutions import face_mesh as mp_face_mesh, hands as mp_hands   # = mp.solutions.* (Pylance)
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ / "python"))
@@ -52,10 +52,11 @@ for nombre, video, a, b in TRAMOS:
     cap = cv2.VideoCapture(str(ruta_video(VIDEOS, video)))
     cap.set(cv2.CAP_PROP_POS_MSEC, a * 1000)
     t_sig, cuadros = a, []
-    with mp.solutions.hands.Hands(static_image_mode=False, max_num_hands=MAX_MANOS, model_complexity=MODELO_MANOS,
-                                  min_detection_confidence=0.7, min_tracking_confidence=0.6) as h, \
-            mp.solutions.face_mesh.FaceMesh(static_image_mode=False, max_num_faces=1, refine_landmarks=False,
-                                            min_detection_confidence=0.5, min_tracking_confidence=0.5) as fm, \
+    ancho = alto = 0                                           # los pone el primer fotograma del tramo
+    with mp_hands.Hands(static_image_mode=False, max_num_hands=MAX_MANOS, model_complexity=MODELO_MANOS,
+                        min_detection_confidence=0.7, min_tracking_confidence=0.6) as h, \
+            mp_face_mesh.FaceMesh(static_image_mode=False, max_num_faces=1, refine_landmarks=False,
+                                  min_detection_confidence=0.5, min_tracking_confidence=0.5) as fm, \
             contextlib.redirect_stdout(io.StringIO()):
         while cap.grab():
             t = cap.get(cv2.CAP_PROP_POS_MSEC) / 1000

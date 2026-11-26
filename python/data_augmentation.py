@@ -23,6 +23,7 @@ Línea de comandos (exporta para revisar o para Colab):
   python python/data_augmentation.py --factor 10 --semilla 7 --salida aumentado_x10.npz
 """
 import argparse
+import io
 import sys
 from pathlib import Path
 
@@ -100,7 +101,8 @@ def aumentar(X, y, factor=5, semilla=0):
 
 
 def main():
-    sys.stdout.reconfigure(errors="replace")
+    if isinstance(sys.stdout, io.TextIOWrapper):     # siempre en consola; el tipo declarado es TextIO
+        sys.stdout.reconfigure(errors="replace")
     p = argparse.ArgumentParser(description="Multiplica las muestras de dataset/ con variantes sintéticas.")
     p.add_argument("--factor", type=int, default=5, help="multiplicador total, p. ej. 5 o 10 (default 5)")
     p.add_argument("--semilla", type=int, default=0, help="semilla del azar, para repetir el mismo resultado")

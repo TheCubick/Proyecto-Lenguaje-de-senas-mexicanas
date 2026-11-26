@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Optional
 from urllib.parse import quote
 
-import mediapipe as mp
+from mediapipe.python.solutions import hands as mp_hands   # = mp.solutions.hands (ruta real, para Pylance)
 
 from classifier_face import AFIRM_AMPLITUD, CEJAS_UMBRAL, NEG_AMPLITUD
 from classifier_hands import GESTOS_DINAMICOS, LADOS, LETRAS_TIPEABLES, POSES_SILENCIOSAS, PUNTO_DE_POSE
@@ -18,7 +18,7 @@ from voice_engine import limpiar_texto
 DEMOS = DATOS / "demostraciones.json"   # clips de referencia de las letras (las frases salen de dataset_config.json)
 DEMO_SIN_FIN = 6.0                      # s que se muestran de un corte sin "fin"
 
-CONEXIONES_MANO = sorted(tuple(c) for c in mp.solutions.hands.HAND_CONNECTIONS)   # pares de índices (huesos)
+CONEXIONES_MANO = sorted(tuple(c) for c in mp_hands.HAND_CONNECTIONS)   # pares de índices (huesos)
 
 DURACION_DESTELLO = 1.2        # Segundos que se muestra en grande una seña con movimiento recién registrada
 DECIMALES = 4                  # 1e-4 de la imagen = 0.06 px a 640: de sobra para dibujar; JSON más ligero

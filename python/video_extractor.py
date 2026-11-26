@@ -67,8 +67,8 @@ from difflib import get_close_matches
 from pathlib import Path
 
 import cv2
-import mediapipe as mp
 import numpy as np
+from mediapipe.python.solutions import hands as mp_hands   # = mp.solutions.hands (ruta real, para Pylance)
 
 from classifier_hands import LADOS, MAX_MANOS, SeguidorManos, detectar_manos
 
@@ -321,7 +321,7 @@ def extraer_corte(cap, inicio, fin, espejo=True, confianza=CONFIANZA):
     """Fotogramas de [inicio, fin] (s) del video ya abierto -> secuencia T x F, a lo más FPS_MAX por segundo."""
     cap.set(cv2.CAP_PROP_POS_MSEC, inicio * 1000)
     seguidor, filas, t_siguiente = SeguidorManos(), [], inicio
-    with mp.solutions.hands.Hands(static_image_mode=False, max_num_hands=MAX_MANOS,
+    with mp_hands.Hands(static_image_mode=False, max_num_hands=MAX_MANOS,
                                   min_detection_confidence=confianza, min_tracking_confidence=0.6) as hands:
         while cap.grab():
             t = cap.get(cv2.CAP_PROP_POS_MSEC) / 1000     # marca de tiempo real del fotograma
@@ -552,7 +552,8 @@ def listar(salida):
 
 
 def main():
-    sys.stdout.reconfigure(errors="replace")             # nombres con ñ/acentos en consolas que no son UTF-8
+    if isinstance(sys.stdout, io.TextIOWrapper):         # siempre en consola; el tipo declarado es TextIO
+        sys.stdout.reconfigure(errors="replace")         # nombres con ñ/acentos en consolas que no son UTF-8
     p = argparse.ArgumentParser(description="Extrae muestras de 30 fotogramas de los cortes de un archivo JSON/CSV.")
     p.add_argument("--config", type=Path, default=CONFIG, help=f"cortes (default {CONFIG.name})")
     p.add_argument("--videos", type=Path, default=VIDEOS, help=f"carpeta de los videos (default {VIDEOS.name}/)")

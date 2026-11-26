@@ -179,11 +179,11 @@ class ReconocedorGestos:
         """Tecla G / botón: guarda la última ejecución evaluada (ya remuestreada a 30 x F, igual que el dataset) como
         dataset/<palabra>/<usuario>_seq_XX.npy y la suma al instante a las plantillas del DTW. La palabra es la que
         se practicaba cuando se hizo el movimiento."""
-        if self.ultima is None or self.ultima[0] is None:
+        palabra, muestra = self.ultima if self.ultima is not None else (None, None)
+        if palabra is None or muestra is None:
             self.aviso = ("Elige una frase en Práctica > Frases, hazla completa y luego guarda" if self.objetivo is None
                           else "Primero haz la frase completa (hasta que se evalúe) y luego guarda")
             return
-        palabra, muestra = self.ultima
         n = 1
         while (self.carpeta / palabra / f"{PREFIJO_USUARIO}_seq_{n:02d}.npy").exists():
             n += 1
