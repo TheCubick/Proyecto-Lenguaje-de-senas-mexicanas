@@ -6,6 +6,7 @@ import { dist, puntoMedio, restar, unitario, mediana } from "./manos.js";
 
 const FRAMES_CALIBRACION = 45;
 const CARA_ERROR_MAX = 0.018;
+const LATENCIA_MAX_TAPADO = 0.4;    // ver classifier_face.py: malla atrasada en equipos lentos (Moto G7 Play)
 const CALIB_PERCENTIL = 35;
 export const CEJAS_UMBRAL = 1.07;
 const CEJAS_UMBRAL_SALIDA = 1.04;
@@ -246,6 +247,7 @@ export class AnalizadorFacial {
     this.rasgos = null;
     this.poseActual = null;
     this.modo = "SIN_ROSTRO";
+    this.tUltimo = null;                                    // hora del fotograma de rostro anterior (LATENCIA_MAX_TAPADO)
     this.recalibrar();
   }
   recalibrar() {
@@ -266,7 +268,14 @@ export class AnalizadorFacial {
   }
   // puntos: {índice: [x, y, z]} en píxeles (o null sin cara). Devuelve "PREGUNTA" | "NEGACION" | "AFIRMACION" | null
   actualizar(puntos, t, [ancho, alto]) {
+    const lento = this.tUltimo !== null && t - this.tUltimo > LATENCIA_MAX_TAPADO;
+    this.tUltimo = t;
     const pose = puntos !== null ? this.pose.estimar(puntos, ancho, alto) : null;
+    if (pose !== null && pose.error > CARA_ERROR_MAX && (lento || this.baseCejas === null)) {
+      this.pose.reiniciar();                                // malla atrasada o calibrando: no prueba que haya una mano
+      if (this.baseCejas === null) this.modo = "CALIBRANDO";
+      return null;
+    }
     if (pose !== null && pose.error > CARA_ERROR_MAX) {
       this.perderRostro();
       this.poseActual = pose;

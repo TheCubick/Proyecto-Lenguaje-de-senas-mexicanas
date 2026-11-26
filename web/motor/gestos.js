@@ -26,7 +26,6 @@ const V_LENTO = 1.0;
 const PAUSA_CIERRE_S = 0.5;
 const CUADROS_MAX = Math.trunc(GESTO_MAX_S * FPS_MAX);
 const ALMACEN = "lsm-muestras";                            // localStorage: {palabra: [base64 de 30 x F float32]}
-const VALORES = VENTANA * 2 + VENTANA * 2 * 63 + VENTANA * 2 * 2;
 const RAIZ21 = Math.sqrt(21);
 
 const pyNum = (x) => (Number.isInteger(x) ? x.toFixed(1) : String(x));    // 1.0 como lo imprime Python
@@ -99,15 +98,18 @@ export function distancia(a, b) {
   return ant[m] / (n + m);
 }
 
-// Plantillas exportadas (plantillas.bin / .json) -> [{etiqueta, descriptor}]
+// Plantillas exportadas (plantillas.bin / .json) -> [{etiqueta, descriptor}]. El .bin son tres bloques: presencia
+// (uint8), forma e trayectoria (int16 x escala del .json); ver python/exportar_web.py
 export function leerPlantillas(buffer, meta) {
-  const datos = new Float32Array(buffer), T = meta.ventana, K = 2;
+  const T = meta.ventana, K = 2, N = meta.etiquetas.length, nPres = T * K, nForma = T * K * 63, nTray = T * K * 2;
+  const pres = new Uint8Array(buffer, 0, N * nPres);
+  const forma = new Int16Array(buffer, N * nPres, N * nForma);          // N * nPres es par: alineado a 2 bytes
+  const tray = new Int16Array(buffer, N * nPres + N * nForma * 2, N * nTray);
+  const real = (q, escala) => Float64Array.from(q, (v) => v * escala);
   return meta.etiquetas.map((etiqueta, n) => {
-    const base = n * VALORES;
-    const pres = Uint8Array.from(datos.subarray(base, base + T * K), (v) => (v > 0 ? 1 : 0));
-    const forma = Float64Array.from(datos.subarray(base + T * K, base + T * K + T * K * 63));
-    const tray = Float64Array.from(datos.subarray(base + T * K + T * K * 63, base + VALORES));
-    return { etiqueta, d: { pres, forma, tray, cuad: cuadrados(forma, T * K) } };
+    const f = real(forma.subarray(n * nForma, (n + 1) * nForma), meta.escala_forma);
+    return { etiqueta, d: { pres: pres.slice(n * nPres, (n + 1) * nPres), forma: f,
+      tray: real(tray.subarray(n * nTray, (n + 1) * nTray), meta.escala_tray), cuad: cuadrados(f, T * K) } };
   });
 }
 

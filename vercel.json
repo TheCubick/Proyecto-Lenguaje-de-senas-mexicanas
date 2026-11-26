@@ -1,12 +1,20 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/", "destination": "/static/index.html" }
+    { "source": "/", "destination": "/static/index.html" },
+    { "source": "/sw.js", "destination": "/static/sw.js" }
   ],
   "headers": [
     {
       "source": "/(static|web/motor)/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
+        { "key": "Service-Worker-Allowed", "value": "/" }
+      ]
     },
     {
       "source": "/web/datos/(.*)",

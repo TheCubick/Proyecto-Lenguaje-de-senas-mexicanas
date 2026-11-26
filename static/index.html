@@ -34,7 +34,7 @@
   <header class="barra-sup">
     <div class="marca">
       <span class="logo" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
       </span>
       <div>
         <h1>Traductor LSM</h1>
@@ -60,15 +60,20 @@
         <svg class="luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
       </button>
       <button class="boton-icono" id="btn-guia" type="button" title="Guía del alfabeto (G)" aria-label="Guía del alfabeto">
-        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       </button>
       <button class="btn btn-motor" id="btn-motor" type="button" data-motor="activo" title="Pausar o reanudar la cámara (el servidor y el texto siguen)">
         <svg class="icono-pausa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
         <svg class="icono-iniciar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
         <span id="motor-texto">Pausar</span>
       </button>
+      <!-- Solo motor del navegador con 2+ cámaras (app.js): frontal con espejo <-> trasera sin espejo -->
+      <button class="boton-icono boton-voltear" id="btn-voltear" type="button" title="Cambiar a la cámara trasera" aria-label="Cambiar a la cámara trasera" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="m18 22-3-3 3-3"/><path d="m6 2 3 3-3 3"/></svg>
+      </button>
+      <!-- Solo con server.py: en Vercel no hay servidor que apagar -->
       <button class="boton-detener" id="btn-detener" type="button" title="Cerrar el traductor por completo (servidor y cámara)">
-        <svg viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><path d="M12 2v10"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><path d="M12 2v10"/></svg>
         <span id="detener-texto">Apagar</span>
       </button>
     </div>
@@ -80,14 +85,17 @@
     <section class="tarjeta video" id="tarjeta-video">
       <div class="lienzo-marco">
         <div class="lienzo" id="lienzo">
-          <img class="video-camara" id="video" alt="Vista de la cámara" decoding="async">
-          <!-- src lo pone app.js: /video_feed (MJPEG del motor) -->
-
-          <canvas id="esqueleto" aria-hidden="true"></canvas>
+          <!-- Capa de cámara: video + esqueleto con UNA sola transformación (espejada con la frontal y con Python; sin
+               espejo con la trasera: clase .trasera del visor). El esqueleto se dibuja en el fotograma sin espejar -->
+          <div class="capa-camara">
+            <img class="video-camara" id="video" alt="Vista de la cámara" decoding="async">
+            <!-- src lo pone app.js: /video_feed (MJPEG del motor) -->
+            <canvas id="esqueleto" aria-hidden="true"></canvas>
+          </div>
           <!-- Esquinas del visor (decorativas): cambian de color con el estado (detectando, confirmado) -->
           <div class="visor" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <span class="modo-esqueleto" id="modo-esqueleto" hidden>
-            <svg viewBox="0 0 24 24"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"/><path d="m1 1 22 22"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"/><path d="m1 1 22 22"/></svg>
             <span id="modo-esqueleto-texto">Solo esqueleto</span>
           </span>
           <div class="chip-mano" id="chip-Izq" data-lado="Izq" hidden><i></i><span class="chip-lado">Izq</span><b class="chip-letra"></b><span class="chip-barra"><span></span></span></div>
@@ -96,7 +104,8 @@
             <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="m15 27 7.5 7.5L38 19"/></svg>
           </div>
           <pre class="diagnostico" id="diagnostico" hidden></pre>
-          <div class="aviso" id="aviso">
+          <!-- role="status": la carga, la pausa y los errores (con su Reintentar) se anuncian en el lector de pantalla -->
+          <div class="aviso" id="aviso" role="status">
             <span class="giro" aria-hidden="true"></span>
             <p id="aviso-texto">Iniciando cámara…</p>
             <button class="btn btn-primario btn-grande" id="aviso-iniciar" type="button" hidden>
@@ -119,27 +128,27 @@
     <!-- ================= Barra de acciones: icono + etiqueta corta ================= -->
     <div class="acciones" role="toolbar" aria-label="Acciones sobre el texto">
       <button type="button" class="btn-tono" data-tono="azul" data-accion="ESPACIO" title="Espacio (barra espaciadora)">
-        <svg viewBox="0 0 24 24"><path d="M4 10v4h16v-4"/></svg><span>Espacio</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h16v-4"/></svg><span>Espacio</span>
       </button>
       <button type="button" class="btn-tono" data-tono="ambar" data-accion="BORRAR" title="Borrar (Backspace)">
-        <svg viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="m18 9-6 6M12 9l6 6"/></svg><span>Borrar</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="m18 9-6 6M12 9l6 6"/></svg><span>Borrar</span>
       </button>
       <button type="button" class="btn-tono" data-tono="rojo" data-accion="LIMPIAR" title="Limpiar todo (C)">
-        <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Limpiar</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Limpiar</span>
       </button>
       <button type="button" class="btn-tono" data-tono="verde" data-accion="LEER" title="Leer en voz alta el texto escrito (L)">
-        <svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>Leer</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>Leer</span>
       </button>
       <span class="separador" aria-hidden="true"></span>
       <button type="button" class="btn-tono" data-tono="violeta" data-accion="RECALIBRAR" title="Recalibrar rostro neutro (N)">
-        <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span>Recalibrar</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span>Recalibrar</span>
       </button>
       <button type="button" class="btn-tono" data-tono="neutro" data-accion="DIAGNOSTICO" title="Diagnóstico (D): muestra tiempos, rasgos y el candidato de las frases">
-        <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Diagnóstico</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Diagnóstico</span>
       </button>
       <!-- Solo aparece en Práctica > Frases: guarda tu último movimiento evaluado como muestra de esa frase -->
       <button type="button" class="btn-tono accion-guardar" data-tono="azul" id="guardar-muestra" disabled title="Guarda tu último movimiento evaluado como referencia de esta frase (tecla G)">
-        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span>Guardar</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span>Guardar</span>
       </button>
     </div>
 
@@ -148,13 +157,13 @@
       <!-- En el móvil esta barra queda fija abajo, como la de una app nativa -->
       <div class="pestanas" role="tablist" aria-label="Modo">
         <button type="button" role="tab" id="tab-traducir" data-vista="traducir" aria-selected="true">
-          <svg viewBox="0 0 24 24"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg><span>Traducir</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg><span>Traducir</span>
         </button>
         <button type="button" role="tab" id="tab-practica" data-vista="practica" aria-selected="false">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Práctica</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Práctica</span>
         </button>
         <button type="button" role="tab" id="tab-guia" class="solo-movil" aria-selected="false" aria-controls="guia" title="Guía del alfabeto (G)">
-          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Guía</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Guía</span>
         </button>
         <span class="pestana-indicador" aria-hidden="true"></span>
       </div>
@@ -187,29 +196,37 @@
           </div>
           <small id="velocidad-ayuda">Sostén la seña quieta 1 s</small>
         </div>
+        <!-- Solo motor del navegador: se enciende solo si el equipo da < 8 FPS -->
+        <div class="ajuste" id="ajuste-rendimiento" hidden>
+          <div class="ajuste-texto">
+            <span class="rotulo">Modo rendimiento</span>
+            <small>Equipos lentos: 1 mano, sin rostro y menos carga</small>
+          </div>
+          <button class="interruptor" id="btn-rendimiento" type="button" role="switch" aria-checked="false" aria-label="Modo rendimiento" title="1 mano, sin rostro y la interfaz con aire entre inferencias"><span aria-hidden="true"></span></button>
+        </div>
       </div>
 
       <!-- ---------- Vista: Práctica ---------- -->
       <section class="tarjeta practica" id="practica" hidden>
         <div class="practica-cabeza">
           <div class="segmentado" role="tablist" aria-label="Qué practicar">
-            <button type="button" data-modo-practica="letras" data-color="azul" aria-selected="true">Letras</button>
-            <button type="button" data-modo-practica="palabras" data-color="violeta" aria-selected="false">Deletreo</button>
-            <button type="button" data-modo-practica="gestos" data-color="verde" aria-selected="false">Frases</button>
+            <button type="button" role="tab" data-modo-practica="letras" data-color="azul" aria-selected="true">Letras</button>
+            <button type="button" role="tab" data-modo-practica="palabras" data-color="violeta" aria-selected="false">Deletreo</button>
+            <button type="button" role="tab" data-modo-practica="gestos" data-color="verde" aria-selected="false">Frases</button>
           </div>
           <div class="marcador">
-            <span title="Aciertos"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><b id="aciertos">0</b></span>
-            <span title="Racha actual"><svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><b id="racha">0</b></span>
-            <span title="Mejor racha"><svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg><b id="mejor">0</b></span>
+            <span title="Aciertos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="sr-only">Aciertos:</span><b id="aciertos">0</b></span>
+            <span title="Racha actual"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span class="sr-only">Racha actual:</span><b id="racha">0</b></span>
+            <span title="Mejor racha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg><span class="sr-only">Mejor racha:</span><b id="mejor">0</b></span>
           </div>
         </div>
 
         <!-- Selector de letra -->
         <div class="selector" id="selector-letras">
-          <button type="button" class="flecha" id="letra-anterior" aria-label="Letra anterior"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button type="button" class="flecha" id="letra-anterior" aria-label="Letra anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
           <div class="tira" id="tira" role="listbox" aria-label="Letras"></div>
-          <button type="button" class="flecha" id="letra-siguiente" aria-label="Letra siguiente"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-          <button type="button" class="flecha" id="letra-azar" aria-pressed="false" title="Modo aleatorio: al acertar pasa sola a otra letra (primero las que no has dominado)" aria-label="Modo aleatorio"><svg viewBox="0 0 24 24"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg></button>
+          <button type="button" class="flecha" id="letra-siguiente" aria-label="Letra siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+          <button type="button" class="flecha" id="letra-azar" aria-pressed="false" title="Modo aleatorio: al acertar pasa sola a otra letra (primero las que no has dominado)" aria-label="Modo aleatorio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg></button>
         </div>
 
         <!-- Selector de frase / gesto dinámico (etiquetas de dataset/) -->
@@ -243,9 +260,11 @@
                 <button type="button" class="demo-lento" id="demo-lento" aria-pressed="false" title="Ver la demostración a media velocidad">0.5×</button>
               </div>
               <div class="ref-imagen" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+                <!-- Sin video de demostración (versión web): la pose del alfabeto, dibujada por app.js -->
+                <canvas class="ref-pose" id="ref-pose" hidden></canvas>
                 <span class="ref-letra" id="ref-letra">A</span>
-                <small>Imagen de la seña</small>
+                <small id="ref-pie">Imagen de la seña</small>
               </div>
               <div class="ref-texto">
                 <span class="ref-tipo" id="ref-tipo" data-tipo="estatica">Estática</span>
@@ -289,12 +308,14 @@
       <!-- ---------- Rostro (vista Traducir) ---------- -->
       <section class="tarjeta rostro" id="rostro" data-modo="SIN_ROSTRO">
         <div class="rostro-fila">
-          <span class="rostro-icono"><svg viewBox="0 0 24 24" id="rostro-svg"></svg></span>
+          <span class="rostro-icono"><svg viewBox="0 0 24 24" id="rostro-svg" aria-hidden="true"></svg></span>
           <div class="rostro-info">
             <span class="rotulo">Rostro</span>
             <strong id="rostro-titulo">Sin rostro</strong>
             <span class="rostro-sub" id="rostro-sub">Colócate frente a la cámara</span>
           </div>
+          <!-- Solo motor del navegador: apagar el Face Landmarker en equipos de gama baja -->
+          <button class="interruptor" id="btn-rostro" type="button" role="switch" aria-checked="true" aria-label="Rastreo facial" hidden><span aria-hidden="true"></span></button>
         </div>
         <div class="rostro-carga" id="rostro-carga" hidden><span></span></div>
         <div class="cejas" id="cejas" hidden>
@@ -316,7 +337,7 @@
       <p>Sirve cualquier mano. <span class="etiqueta-mov">Movimiento</span> = lleva trazo. Toca una letra para practicarla.</p>
     </div>
     <button class="boton-icono" id="guia-cerrar" type="button" aria-label="Cerrar guía">
-      <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
     </button>
   </div>
   <ul class="guia-lista" id="guia-lista"></ul>

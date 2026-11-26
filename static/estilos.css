@@ -125,6 +125,8 @@ button {
 :where(button:not(:disabled)):active, button.presionado { transform: scale(.96); }
 :where(button, input, [role="button"]):focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
 button:disabled { opacity: .5; cursor: default; }
+/* Solo para el lector de pantalla (rótulos del marcador de Práctica) */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* Jerarquía de botones: primario (relleno azul), secundario (tinte violeta), de tono (tinte del color de su acción)
    y peligro (Apagar). --c es el color del botón; todos los tintes salen de él */
@@ -344,10 +346,13 @@ button:disabled { opacity: .5; cursor: default; }
   transition: box-shadow .3s ease;
 }
 .video.exito .lienzo { box-shadow: 0 0 0 2px var(--verde), 0 24px 44px -30px rgba(0, 0, 0, .8); }
-/* Video MJPEG del motor (/video_feed), espejado con CSS como la imagen que procesa MediaPipe; el esqueleto va
-   encima sin espejar porque sus coordenadas ya vienen de la imagen espejada */
+/* Capa de cámara: el video (MJPEG de /video_feed o el de getUserMedia, fotograma sin espejar) y el esqueleto (app.js
+   lo dibuja en el fotograma sin espejar) llevan UNA sola transformación: espejo como la imagen que procesa MediaPipe
+   (frontal y Python) o nada con la cámara trasera (vista real). Así no pueden quedar uno espejado y el otro no */
+.capa-camara { position: absolute; inset: 0; transform: scaleX(-1); }
+.lienzo.trasera .capa-camara { transform: none; }
 .lienzo .video-camara {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
   opacity: 0; transition: opacity .4s ease;
 }
 .lienzo.con-video .video-camara { opacity: 1; }
@@ -732,6 +737,13 @@ button:disabled { opacity: .5; cursor: default; }
 }
 .ref-letra[data-largo] { inset: 10px 10px auto; display: block; font-size: 12.5px; line-height: 1.3; font-weight: 700; letter-spacing: 0; text-align: left; }
 .ref-imagen small { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-size: 10.5px; color: var(--tenue); }
+/* Pose dibujada (versión web, sin video de demostración): la mano ocupa el cuadro; la letra pasa a la esquina */
+.ref-pose { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ref-frente.con-pose .ref-imagen { border-style: solid; }
+.ref-frente.con-pose .ref-imagen svg { display: none; }
+.ref-frente.con-pose .ref-letra { inset: 6px auto auto 9px; display: block; font-size: 17px; }
+.ref-frente.con-pose .ref-letra[data-largo] { inset: 6px 8px auto; font-size: 11px; }
+.ref-frente.con-pose .ref-imagen small { bottom: 4px; font-size: 9.5px; }
 .ref-texto { display: flex; flex-direction: column; min-width: 0; }
 .ref-tipo {
   align-self: flex-start; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
@@ -796,9 +808,10 @@ button:disabled { opacity: .5; cursor: default; }
 }
 .mini-punto { width: 9px; height: 9px; border-radius: 50%; background: var(--color-lado); opacity: .35; transition: var(--trans); }
 .mini-info { display: flex; flex-direction: column; min-width: 0; }
-.mini-lado { font-size: 13px; font-weight: 600; }
+.mini-lado { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mini-estado { font-size: 12px; color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mini-letra { font: 800 28px/1 var(--fuente-display); letter-spacing: -.03em; color: var(--apagado); transition: var(--trans); }
+.mini-letra { font: 800 28px/1 var(--fuente-display); letter-spacing: -.03em; color: var(--apagado); transition: var(--trans); white-space: nowrap; }
+.mini-letra.larga { font-size: 18px; letter-spacing: -.01em; }        /* Espacio / Borrar: no pisan «Izquierda» */
 .mini-barra { position: absolute; left: 14px; right: 14px; bottom: 8px; height: 3px; border-radius: 3px; background: var(--linea); overflow: hidden; }
 .mini-barra span { display: block; height: 100%; width: 0; background: var(--color-lado); transition: width .1s linear; }
 .mano-mini:not([data-estado="ninguna"]) { border-color: color-mix(in srgb, var(--color-lado) 38%, var(--borde)); box-shadow: inset 3px 0 0 var(--color-lado), var(--sombra-sm); }
@@ -825,7 +838,22 @@ button:disabled { opacity: .5; cursor: default; }
 .rostro[data-modo="NEGACION"] { --acento: var(--rojo); }
 .rostro[data-modo="AFIRMACION"] { --acento: var(--verde); }
 .rostro[data-modo="CALIBRANDO"] { --acento: var(--ambar); }
-.rostro[data-modo="SIN_ROSTRO"], .rostro[data-modo="TAPADO"] { --acento: var(--tenue); }
+.rostro[data-modo="SIN_ROSTRO"], .rostro[data-modo="TAPADO"], .rostro[data-modo="APAGADO"] { --acento: var(--tenue); }
+/* Interruptores del motor del navegador: rastreo facial (apagado ahorra el Face Landmarker) y modo rendimiento */
+.interruptor {
+  position: relative; flex: none; margin-left: auto; width: 46px; height: 28px; padding: 0; border-radius: 999px;
+  background: var(--superficie-3); border-color: var(--borde-fuerte);
+}
+.interruptor span {
+  position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--tenue);
+  transition: transform .25s var(--salida), background-color .25s ease;
+}
+.interruptor[aria-checked="true"] { background: color-mix(in srgb, var(--verde) 20%, transparent); border-color: color-mix(in srgb, var(--verde) 50%, transparent); }
+.interruptor[aria-checked="true"] span { transform: translateX(18px); background: var(--verde); }
+.interruptor:hover:not(:disabled) { border-color: var(--suave); }
+.ajuste { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--borde); }
+.ajuste-texto { display: flex; flex-direction: column; min-width: 0; }
+.ajuste-texto small { font-size: 12px; color: var(--tenue); line-height: 1.4; }
 .rostro[data-modo="CALIBRANDO"] .rostro-icono svg { animation: respirar 1.4s ease-in-out infinite; }
 .rostro[data-modo="PREGUNTA"] .rostro-icono, .rostro[data-modo="NEGACION"] .rostro-icono,
 .rostro[data-modo="AFIRMACION"] .rostro-icono { animation: pulso-brillo .6s ease-out; }
@@ -864,6 +892,7 @@ button:disabled { opacity: .5; cursor: default; }
   cursor: pointer; transition: var(--trans);
 }
 .guia-lista li:hover { background: var(--superficie-2); }
+.guia-lista li:focus-visible { outline-offset: -2px; }                 /* la lista recorta por fuera (overflow) */
 .guia-lista li.activa { background: color-mix(in srgb, var(--verde) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--verde) 36%, transparent); }
 .guia-clave { font: 800 17px var(--fuente-display); text-align: center; color: var(--azul); }
 .guia-lista li.dinamica .guia-clave { color: var(--ambar); }
@@ -923,7 +952,19 @@ button:disabled { opacity: .5; cursor: default; }
     --lado: max(var(--gutter), env(safe-area-inset-left));
     --lado-d: max(var(--gutter), env(safe-area-inset-right));
     --y-visor: calc(var(--arriba) + var(--alto-barra) + var(--sep));      /* borde superior del visor */
+    /* Alto del visor: la cámara del teléfono llega vertical (3:4) y, a lo ancho, empujaba la barra de acciones y
+       la hoja fuera de la pantalla (SE 2: 375 x 667). Ahora el visor tiene un alto máximo y el video lo llena con
+       object-fit: cover (app.js recorta igual el esqueleto). --fijo = todo lo que no es visor ni hoja */
+    --alto-acciones: 62px;
+    --fijo: calc(var(--y-visor) + var(--alto-acciones) + 2 * var(--sep) + var(--abajo-tabs));
+    --visor-amplio: max(180px, calc(100dvh - var(--fijo) - 132px));          /* Traducir: la hoja asoma ≥ 132 px */
+    /* Práctica / Guía: la mitad de lo que queda, entre 200 px y 46dvh. Con 140 px (2026-11-19) la cámara vertical
+       recortada al centro cortaba bajo la nariz y la mano frente al pecho no cabía (Moto G7 Play, 360 x ~630 útil:
+       ahora ~217 px = de los ojos al pecho; la hoja queda en ~217 px y se desplaza por dentro) */
+    --visor-compacto: clamp(200px, calc((100dvh - var(--fijo)) * .5), 46dvh);
+    --alto-visor: var(--visor-amplio);
   }
+  .app:has(.panel[data-vista="practica"]), body:has(.guia.abierta) .app { --alto-visor: var(--visor-compacto); }
   html, body { overscroll-behavior: none; }
   body { overflow: hidden; }
   .app {
@@ -932,7 +973,7 @@ button:disabled { opacity: .5; cursor: default; }
     padding: var(--arriba) var(--lado-d) var(--abajo-tabs) var(--lado);
   }
 
-  /* --- Barra superior: título, En vivo y tres controles rápidos (voz, tema, cámara) + apagar --- */
+  /* --- Barra superior: título, En vivo y controles rápidos (voz, tema, cámara) + voltear (web) o apagar (Python) --- */
   .barra-sup { flex-wrap: nowrap; gap: 6px; row-gap: 0; }
   .logo, .marca p { display: none; }
   .marca { min-width: 0; }
@@ -951,7 +992,8 @@ button:disabled { opacity: .5; cursor: default; }
   :is(.boton-detener, .pastilla, .btn-motor) > span {
     position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
-  .pastilla, .boton-detener, .btn-motor, .interruptor-tema { width: 42px; height: 42px; padding: 0; justify-content: center; }
+  .pastilla, .boton-detener, .btn-motor, .interruptor-tema, .boton-voltear { width: 42px; height: 42px; padding: 0; justify-content: center; }
+  .boton-voltear svg { width: 20px; height: 20px; }
   .interruptor-tema { display: grid; place-items: center; background: transparent; border-color: transparent; }
   .interruptor-tema .pomo { display: none; }
   .interruptor-tema svg { grid-area: 1 / 1; width: 19px; height: 19px; margin: 0; }
@@ -962,7 +1004,10 @@ button:disabled { opacity: .5; cursor: default; }
   .video, .acciones, .panel { grid-column: 1; }
   .video { grid-row: 1; position: relative; padding: 0; border-radius: 22px; }
   .lienzo-marco { display: block; height: auto; flex: none; container-type: normal; }
-  .lienzo { width: 100%; border-radius: 21px; box-shadow: none; }
+  .lienzo {                                            /* alto fijo (sin transición: el lienzo no se redimensiona por cuadro) */
+    width: 100%; aspect-ratio: auto; border-radius: 21px; box-shadow: none;
+    height: min(var(--alto-visor), calc((100vw - var(--lado) - var(--lado-d)) / var(--ar)));
+  }
   .visor { inset: 8px; }
   .visor i { width: 20px; height: 20px; }
   .capa-subs {
@@ -1005,14 +1050,24 @@ button:disabled { opacity: .5; cursor: default; }
     width: 92px; display: flex; flex-direction: column; gap: 4px;
   }
   .panel[data-vista="practica"] .manos { top: calc(var(--y-visor) + 10px); }    /* sin anillo en Práctica */
+  /* Píldora en dos renglones (punto + lado arriba, seña abajo): en 92 px, «Espacio» o «Borrar» en el mismo renglón
+     se encimaban sobre «Izquierda» */
   .mano-mini {
-    gap: 6px; padding: 5px 9px 8px; border-radius: 13px; background: var(--vidrio); border: 1px solid rgba(255, 255, 255, .14);
+    grid-template-columns: auto minmax(0, 1fr); column-gap: 6px; row-gap: 1px; padding: 5px 9px 8px; border-radius: 13px;
+    background: var(--vidrio); border: 1px solid rgba(255, 255, 255, .14);
     box-shadow: none; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   }
   .mini-estado { display: none; }
   .mini-lado { font-size: 10.5px; }
-  .mini-letra { font-size: 15px; }
+  .mini-letra { grid-column: 1 / -1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+  .mini-letra.larga { font-size: 13px; }
   .mini-barra { left: 9px; right: 9px; bottom: 3px; height: 2px; }
+  /* Visor compacto: en Práctica no van subtítulos (el avance está en la hoja); con la Guía abierta, anillo chico y
+     sin píldoras (las etiquetas sobre cada mano siguen en el video) */
+  .app:has(.panel[data-vista="practica"]) .pantalla-subs { display: none; }
+  body:has(.guia.abierta) .manos { display: none; }
+  body:has(.guia.abierta) .anillo { width: 50px; }
+  body:has(.guia.abierta) .sena { width: 74px; padding: 5px 0; }
 
   /* --- Barra de acciones: icono con etiqueta debajo --- */
   .acciones {
@@ -1020,9 +1075,10 @@ button:disabled { opacity: .5; cursor: default; }
     scrollbar-width: none; border-radius: 20px;
   }
   .acciones::-webkit-scrollbar { display: none; }
+  /* Los seis (siete con Guardar) caben en 336 px sin deslizar: encogen en lugar de salirse de la pantalla */
   .acciones button {
-    flex: 1 0 auto; flex-direction: column; gap: 3px; min-width: 46px; height: 54px; padding: 5px 6px 4px;
-    font-size: 10.5px; line-height: 1.1; border-radius: 14px;
+    flex: 1 1 auto; flex-direction: column; gap: 3px; min-width: 0; height: calc(var(--alto-acciones) - 8px); padding: 5px 3px 4px;
+    font-size: 10px; line-height: 1.1; border-radius: 14px; white-space: nowrap;
   }
   .acciones .btn-tono, .acciones .btn-tono:hover:not(:disabled) { color: var(--suave); background: transparent; border-color: transparent; }
   .acciones .btn-tono:active:not(:disabled) { background: color-mix(in srgb, var(--c) 18%, transparent); }
@@ -1035,8 +1091,9 @@ button:disabled { opacity: .5; cursor: default; }
   .separador { display: none; }
 
   /* --- Hoja con el contenido (Traducir o Práctica): se desplaza por dentro, la página no --- */
-  .panel {
-    grid-row: 3; min-height: 0; gap: 10px; padding: 8px 12px 14px; overflow-y: auto; overscroll-behavior: contain;
+  .panel {                                             /* termina justo encima de la barra de pestañas (padding de .app) */
+    grid-row: 3; min-height: 0; gap: 10px; padding: 8px 12px 24px; overflow-y: auto; overscroll-behavior: contain;
+    scroll-padding-bottom: 24px; -webkit-overflow-scrolling: touch;
     background: var(--superficie); border: 1px solid var(--borde); border-bottom: 0; border-radius: 22px 22px 0 0; box-shadow: var(--sombra);
   }
   .panel::before { content: ""; flex: none; width: 38px; height: 4px; margin: 0 auto 2px; border-radius: 4px; background: var(--borde-fuerte); }
@@ -1045,16 +1102,18 @@ button:disabled { opacity: .5; cursor: default; }
   .estado-texto { margin: 0; min-height: 0; font-size: 13px; text-align: center; }
   .como { margin: 0; padding: 10px 14px; }
   .velocidad { margin: 0; padding: 0; border-top: 0; align-items: stretch; }
+  .ajuste { margin: 0; padding: 10px 14px; border: 1px solid var(--borde); border-radius: 16px; background: var(--superficie-2); }
   .velocidad .rotulo, .velocidad small { text-align: center; }
   .rostro { padding: 11px 14px; }
   .practica { padding: 12px; }
   .practica-cabeza { flex-direction: column; align-items: stretch; }
   .segmentado { display: flex; }
-  .segmentado button { flex: 1; height: 40px; }
+  .segmentado button { flex: 1; height: 44px; }                       /* 44 px táctiles (la hoja se desplaza) */
   .marcador { justify-content: center; }
   .ref-frente { grid-template-columns: 84px minmax(0, 1fr); }
+  .ref-frente.con-pose { grid-template-columns: 108px minmax(0, 1fr); }   /* la mano dibujada necesita más que la letra */
   .ref-letra { font-size: 36px; }
-  .chips button { height: 38px; }
+  .chips button { height: 44px; }
   .flecha, .tira button { height: 44px; }
   .flecha { width: 40px; }
   .form-palabra input, .form-palabra button { height: 44px; }
@@ -1079,18 +1138,27 @@ button:disabled { opacity: .5; cursor: default; }
   body:has(.guia.abierta) .pestanas button[aria-selected="true"]:not(#tab-guia) { color: var(--tenue); background: transparent; }
   .pestana-indicador { display: none; }
 
-  /* --- Guía: hoja inferior que deja la cámara a la vista (el fondo no oscurece) --- */
+  /* --- Guía: hoja inferior que ocupa el lugar de la hoja de contenido, bajo el visor compacto y la barra de
+     acciones (las dos quedan a la vista; el fondo no oscurece) --- */
   .guia-fondo { z-index: 9; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .guia {
     z-index: 11; left: 0; right: 0; width: auto; bottom: var(--abajo-tabs);
-    top: max(calc(var(--y-visor) + (100vw - 2 * var(--gutter)) * .75 + var(--sep)), 44dvh);
+    top: calc(var(--y-visor) + var(--visor-compacto) + var(--alto-acciones) + 2 * var(--sep));
     border: 1px solid var(--borde-fuerte); border-bottom: 0; border-radius: 22px 22px 0 0;
     box-shadow: 0 -18px 44px -12px rgba(0, 0, 0, .5); transform: translateY(calc(100% + 60px));
   }
   .guia.abierta { transform: none; }
   .guia::before { content: ""; position: absolute; top: 7px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: var(--borde-fuerte); }
   .guia-cabeza { padding: 20px 18px 12px; }
+  .guia-cabeza .boton-icono { width: 44px; height: 44px; }
+  .guia-lista { overscroll-behavior: contain; }
   .guia-pie { padding: 12px 18px 14px; }
+}
+/* Teléfonos cortos (SE 2: 667 px; Android 360 x 800 con la barra del navegador): barra de acciones más baja */
+@media (max-width: 768px) and (max-height: 760px) {
+  :root { --alto-acciones: 50px; }
+  .acciones button { gap: 2px; padding-top: 3px; }
+  .acciones button svg { width: 18px; height: 18px; }
 }
 @media (max-width: 380px) {
   #conexion-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }   /* queda el punto de estado */

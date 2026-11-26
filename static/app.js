@@ -16,7 +16,18 @@ if (MOTOR_LOCAL) {                                         // la cámara llega c
   const v = Object.assign(document.createElement("video"), { id: img.id, className: img.className, muted: true, playsInline: true, autoplay: true });
   v.setAttribute("aria-label", img.alt);
   img.replaceWith(v);
+  // static/sw.js: el segundo arranque no vuelve a bajar los ~25 MB. ?sw=0 lo quita y vacía las cachés (depurar)
+  if ("serviceWorker" in navigator) {
+    if (new URLSearchParams(location.search).get("sw") === "0") {
+      navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister()));
+      caches.keys().then((ks) => ks.forEach((k) => caches.delete(k)));
+    } else navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
 }
+// Sin servidor no hay nada que apagar (Apagar dejaba la pantalla muerta): en su lugar va Voltear cámara
+$("btn-detener").hidden = MOTOR_LOCAL;
+const MOVIL = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+  || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   // mismo criterio que web/motor/motor.js
 const LADOS = ["Izq", "Der"];
 const NOMBRE_LADO = { Izq: "Mano izquierda", Der: "Mano derecha" };
 const CIRCUNFERENCIA = 2 * Math.PI * 104;
@@ -48,6 +59,7 @@ const MODOS = {
   PREGUNTA: ["Pregunta", "Se agregó «?» al texto", "pregunta"],
   NEGACION: ["Negación", "Se borró la última letra", "negacion"],
   AFIRMACION: ["Afirmación", "Palabra confirmada", "afirmacion"],
+  APAGADO: ["Rostro apagado", "Enciéndelo para usar cejas (?), negar y asentir", "sinrostro"],
 };
 
 const VOZ = { lista: "Voz activa", silenciada: "Voz apagada", iniciando: "Iniciando voz", desactivada: "Voz apagada",
@@ -77,6 +89,11 @@ let dibujado = null;           // último estado ya dibujado
 let latencia = null;           // ms desde la captura hasta el dibujo (media móvil)
 let tLatencia = 0;
 let nMedido = null;            // número de fotograma de la última medición de latencia
+let camaraPedida = null;       // a qué cámara se pidió voltear (si vuelve la otra, el equipo no tiene esa)
+let rostroPref = leer("lsm-rostro") !== "off";       // rastreo facial guardado (solo motor del navegador)
+let relacion = null;           // ancho / alto del fotograma (--ar del visor)
+let poses = {};                // clave -> {fps, punto, cuadros}: pose de la seña sin video de demostración (web)
+let poseActual = null;         // la que se dibuja en la tarjeta de referencia
 
 // ---------- utilidades ----------
 function poner(el, texto) {
@@ -132,8 +149,9 @@ function aplicarTema(tema) {
   guardar("lsm-tema", tema);
   const css = getComputedStyle(document.documentElement);
   coloresMano = { Izq: css.getPropertyValue("--izq").trim(), Der: css.getPropertyValue("--der").trim(),
-                  exito: css.getPropertyValue("--verde").trim() };
+                  exito: css.getPropertyValue("--verde").trim(), hueso: css.getPropertyValue("--suave").trim() };
   dibujado = null;                                    // redibujar el esqueleto con los colores nuevos
+  if (poseActual) dibujarPose();
 }
 // Interruptor de voz: al activarla el motor dice "Voz activada" (sirve de prueba de bocinas)
 function enviarJSON(obj) {
@@ -153,7 +171,38 @@ $("voz").setAttribute("aria-pressed", String(vozActiva));
 function enviarPreferencias() {
   enviarJSON({ accion: "VOZ", activa: vozActiva, anunciar: false });
   enviarJSON({ accion: "VELOCIDAD", segundos });
+  // preferencia: el modo rendimiento la guarda para cuando se apague, sin encender el rostro
+  if (MOTOR_LOCAL) enviarJSON({ accion: "ROSTRO", activo: rostroPref, preferencia: true });
 }
+
+// Interruptores del motor del navegador. Muestran lo que el motor reporta en cada estado (e.navegador): el modo
+// rendimiento puede apagar el rostro o encenderse solo
+// - Rostro: apagarlo ahorra el Face Landmarker en equipos de gama baja (se pierden ?, negar y asentir)
+// - Modo rendimiento: 1 mano, sin rostro y la interfaz con aire (web/motor/motor.js)
+function marcarRostro(activo) {
+  const b = $("btn-rostro");
+  if (b.getAttribute("aria-checked") === String(activo)) return;
+  b.setAttribute("aria-checked", String(activo));
+  b.title = activo ? "Apagar el rastreo facial (ahorra batería y FPS en equipos lentos)" : "Encender el rastreo facial";
+}
+function marcarRendimiento(activo) {
+  atributo($("btn-rendimiento"), "aria-checked", String(activo));
+}
+$("btn-rostro").hidden = !MOTOR_LOCAL;                // con Python el rostro siempre se procesa
+$("ajuste-rendimiento").hidden = !MOTOR_LOCAL;
+$("btn-rostro").addEventListener("click", () => {
+  const activo = $("btn-rostro").getAttribute("aria-checked") !== "true";
+  rostroPref = activo;
+  guardar("lsm-rostro", activo ? "on" : "off");
+  marcarRostro(activo);
+  enviarJSON({ accion: "ROSTRO", activo });
+});
+$("btn-rendimiento").addEventListener("click", () => {
+  const activo = $("btn-rendimiento").getAttribute("aria-checked") !== "true";
+  marcarRendimiento(activo);
+  enviarJSON({ accion: "RENDIMIENTO", activo });
+});
+marcarRostro(rostroPref);
 
 // ---------- velocidad del hold-to-type (vista Traducir) ----------
 function elegirVelocidad(s) {
@@ -207,6 +256,7 @@ function conectar() {
     if (msg.tipo === "error") {
       errorMotor = true;
       marcarMotor(true);                                // el botón Iniciar sirve para reintentar
+      $("btn-voltear").disabled = false;
       atributo($("conexion"), "data-conexion", "error");
       poner($("conexion-texto"), "Sin cámara");
       aviso(msg.mensaje, true, true);
@@ -241,6 +291,7 @@ function iniciarVideo() {
   if (MOTOR_LOCAL) {                                // la misma cámara que procesa el motor del navegador
     video.srcObject = socket.stream;
     video.play().catch(() => {});
+    marcarCamara();
     return;
   }
   video.src = `/video_feed?t=${Date.now()}`;       // parámetro nuevo: nunca reutilizar un flujo cerrado de caché
@@ -271,6 +322,39 @@ function soloEsqueleto(motivo) {
   actualizarAviso();
 }
 
+// Cámara frontal (la capa de video + esqueleto se ve espejada, como un espejo) o trasera (vista real, sin espejo).
+// La clase .trasera del visor es la ÚNICA decisión de espejo: la usan el CSS de .capa-camara y enPantalla(). El motor
+// espeja antes de MediaPipe con las dos cámaras: Izq / Der son siempre las manos reales de quien seña frente a la
+// cámara (con la trasera, la persona a la que apuntas)
+function marcarCamara() {
+  const trasera = socket.camara === "environment";
+  $("lienzo").classList.toggle("trasera", trasera);
+  const b = $("btn-voltear");
+  if (camaraPedida && socket.camara !== camaraPedida) {
+    sinOtraCamara = true;                           // se pidió la otra y volvió la misma: no hay dos cámaras útiles
+    console.info("[cámara] este equipo no abrió la cámara", camaraPedida);
+  }
+  camaraPedida = null;
+  b.disabled = false;
+  const etiqueta = trasera ? "Cambiar a la cámara frontal" : "Cambiar a la cámara trasera";
+  b.setAttribute("aria-label", etiqueta);
+  b.title = etiqueta;
+  dibujado = null;
+}
+let sinOtraCamara = false;
+$("btn-voltear").hidden = true;                      // aparece cuando el motor del navegador cuenta 2+ cámaras (mostrarEstado)
+$("btn-voltear").addEventListener("click", () => {
+  if (!MOTOR_LOCAL || !motorListo || pausado || errorMotor) return;
+  $("btn-voltear").disabled = true;
+  camaraPedida = socket.camara === "user" ? "environment" : "user";
+  motorListo = false;                               // el próximo estado vuelve a enganchar el video (otro stream)
+  ultimo = null;
+  limpiarEsqueleto();
+  detenerVideo();
+  aviso("Cambiando de cámara…");
+  enviar("VOLTEAR");
+});
+
 function detenerVideo() {
   video.removeAttribute("src");                     // cierra la conexión del flujo
   if (MOTOR_LOCAL) video.srcObject = null;
@@ -284,9 +368,10 @@ const esqueleto = $("esqueleto");
 const pincel = esqueleto.getContext("2d");
 const PUNTAS = new Set([4, 8, 12, 16, 20]);
 
+// Solo con el ResizeObserver (nunca por fotograma). Móvil: densidad topada a 1.5 (un lienzo 3x cuesta 4x pintarlo)
 function ajustarLienzo() {
   const r = esqueleto.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = Math.min(window.devicePixelRatio || 1, MOVIL ? 1.5 : Infinity);
   const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
   if (esqueleto.width !== w || esqueleto.height !== h) {
     esqueleto.width = w;
@@ -306,9 +391,31 @@ function factorProfundidad(z) {
   return Math.min(1.5, Math.max(0.75, 1 - z * 3));
 }
 
+// Encuadre: coordenadas normalizadas de la imagen ESPEJADA (las de MediaPipe) -> fracción de la capa, que es el
+// fotograma SIN espejar (fx = ax + bx·x, bx < 0) recortado como el object-fit: cover del video (en el móvil el visor
+// tiene alto fijo). El canvas y el video están dentro de .capa-camara y el CSS espeja la capa ENTERA o nada: video y
+// esqueleto llevan siempre la misma transformación. En escritorio el visor tiene la proporción del fotograma
+const encuadre = { ax: 1, bx: -1, ay: 0, by: 1 };
+function calcularEncuadre(tamano) {
+  const W = esqueleto.width, H = esqueleto.height, [iw, ih] = tamano;
+  const s = Math.max(W / iw, H / ih), bx = (iw * s) / W, by = (ih * s) / H;
+  encuadre.bx = -bx;                                 // sin espejar: 1 - x
+  encuadre.ax = (1 + bx) / 2;
+  encuadre.by = by;
+  encuadre.ay = (1 - by) / 2;
+}
+// x de la capa -> x en pantalla, para lo que va fuera de la capa (etiquetas de cada mano: texto legible)
+function enPantalla(x) {
+  return $("lienzo").classList.contains("trasera") ? x : 1 - x;
+}
+
+const XY = new Float32Array(42);                     // 21 puntos de una mano en píxeles del lienzo (sin arrays por cuadro)
+
 function dibujarEsqueleto(e) {
   const W = esqueleto.width, H = esqueleto.height;
   const k = Math.max(1, W / 640);                    // grosores proporcionales al tamaño en pantalla
+  calcularEncuadre(e.tamano);
+  const { ax, bx, ay, by } = encuadre;
   pincel.clearRect(0, 0, W, H);
   pincel.lineCap = "round";
   pincel.lineJoin = "round";
@@ -316,33 +423,40 @@ function dibujarEsqueleto(e) {
     const m = e.manos[l];
     if (!m.puntos) continue;
     const color = m.estado === "registrada" ? coloresMano.exito : coloresMano[l];
-    const P = m.puntos.map(([x, y, z]) => [x * W, y * H, z]);
+    for (let i = 0; i < 21; i++) {
+      XY[2 * i] = (ax + bx * m.puntos[i][0]) * W;
+      XY[2 * i + 1] = (ay + by * m.puntos[i][1]) * H;
+    }
 
     // Estela del trazo (J, Z, ?, vaivenes): tenue y fina al inicio, intensa al final
     if (m.estela && m.estela.length > 1) {
       pincel.strokeStyle = color;
       for (let i = 1; i < m.estela.length; i++) {
-        const f = i / m.estela.length;
+        const f = i / m.estela.length, p = m.estela[i - 1], q = m.estela[i];
         pincel.globalAlpha = 0.12 + 0.68 * f;
         pincel.lineWidth = (1 + 3 * f) * k;
         pincel.beginPath();
-        pincel.moveTo(m.estela[i - 1][0] * W, m.estela[i - 1][1] * H);
-        pincel.lineTo(m.estela[i][0] * W, m.estela[i][1] * H);
+        pincel.moveTo((ax + bx * p[0]) * W, (ay + by * p[1]) * H);
+        pincel.lineTo((ax + bx * q[0]) * W, (ay + by * q[1]) * H);
         pincel.stroke();
       }
       pincel.globalAlpha = 1;
     }
 
-    // Huesos: trazo claro translúcido con un halo del color de la mano
+    // Huesos: trazo claro translúcido con un halo del color de la mano (sin halo en el móvil: shadowBlur es lo más
+    // caro de pintar en GPUs de gama baja)
     pincel.save();
-    pincel.shadowColor = color;
-    pincel.shadowBlur = 10 * k;
+    if (!MOVIL) {
+      pincel.shadowColor = color;
+      pincel.shadowBlur = 10 * k;
+    }
     pincel.strokeStyle = "rgba(238, 242, 250, 0.72)";
     pincel.lineWidth = 2.2 * k;
     pincel.beginPath();
-    for (const [a, b] of conexiones) {
-      pincel.moveTo(P[a][0], P[a][1]);
-      pincel.lineTo(P[b][0], P[b][1]);
+    for (let j = 0; j < conexiones.length; j++) {
+      const a = conexiones[j][0], b = conexiones[j][1];
+      pincel.moveTo(XY[2 * a], XY[2 * a + 1]);
+      pincel.lineTo(XY[2 * b], XY[2 * b + 1]);
     }
     pincel.stroke();
     pincel.restore();
@@ -350,8 +464,8 @@ function dibujarEsqueleto(e) {
     // Articulaciones: puntos del color de la mano; las yemas, más grandes y con un aro
     pincel.fillStyle = color;
     pincel.strokeStyle = color;
-    for (let i = 0; i < P.length; i++) {
-      const [x, y, z] = P[i];
+    for (let i = 0; i < 21; i++) {
+      const x = XY[2 * i], y = XY[2 * i + 1], z = m.puntos[i][2];
       const r = (PUNTAS.has(i) ? 4.2 : 2.8) * k * factorProfundidad(z);
       pincel.beginPath();
       pincel.arc(x, y, r, 0, Math.PI * 2);
@@ -396,6 +510,7 @@ function configurar(cfg) {
   umbralCejas = cfg.umbral_cejas;
   bases = cfg.bases;
   demos = cfg.demos ?? {};
+  poses = cfg.poses ?? {};
   conexiones = cfg.conexiones;
   $("cejas-umbral").style.left = `${fraccionCejas(umbralCejas) * 100}%`;
   const lista = $("guia-lista");
@@ -417,7 +532,16 @@ function configurar(cfg) {
       desc.append(mov);
     }
     li.append(clave, desc);
+    // Tocar una letra la practica; con teclado: Tab hasta ella y Enter o Espacio (un <li> no hace click solo)
+    li.tabIndex = 0;
+    li.setAttribute("role", "button");
     li.addEventListener("click", () => { abrirGuia(false); practicarLetra(g.clave); });
+    li.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      ev.preventDefault();                                  // Espacio no desplaza la lista
+      ev.stopPropagation();                                 // ni escribe un espacio en el traductor
+      li.click();
+    });
     lista.append(li);
     guia[g.clave] = { ...g, li };
   }
@@ -456,11 +580,21 @@ function mostrarEstado(e) {
     poner($("conexion-texto"), "En vivo");
     enviarPreferencias();
   }
+  const ar = (e.tamano[0] / e.tamano[1]).toFixed(4);   // cambia al voltear la cámara o girar el teléfono
+  if (ar !== relacion) {
+    relacion = ar;
+    $("lienzo").style.setProperty("--ar", ar);
+  }
   if (!motorListo) {
     motorListo = true;
-    $("lienzo").style.setProperty("--ar", (e.tamano[0] / e.tamano[1]).toFixed(4));
     if (estadoVideo === "pendiente") iniciarVideo();
     actualizarAviso();
+  }
+  if (e.navegador) {
+    const ocultar = sinOtraCamara || e.navegador.camaras < 2;
+    if ($("btn-voltear").hidden !== ocultar) $("btn-voltear").hidden = ocultar;
+    marcarRostro(e.navegador.rostro === "activo");
+    marcarRendimiento(!!e.navegador.rendimiento);
   }
 
   // --- Seña principal y anillo ---
@@ -495,6 +629,7 @@ function mostrarEstado(e) {
     atributo(mini, "data-estado", m.estado);
     mini.classList.toggle("ausente", !m.caja);
     poner(mini.querySelector(".mini-letra"), m.sena ? nombreSena(m.sena) : "–");
+    mini.querySelector(".mini-letra").classList.toggle("larga", !!m.sena && m.sena.length > 1);   // Espacio, Borrar
     poner(mini.querySelector(".mini-estado"), !m.caja ? "Sin detectar" : {
       registrada: "Registrada", sostener: "Sosteniendo", mover: "En movimiento", pose: "Haz el trazo",
     }[m.estado] ?? "Detectada");
@@ -503,7 +638,10 @@ function mostrarEstado(e) {
     const chip = $(`chip-${l}`);
     chip.hidden = !m.caja;
     if (m.caja) {
-      const [x0, y0, , y1] = m.caja;
+      calcularEncuadre(e.tamano);             // la caja, en el mismo encuadre que el esqueleto
+      const { ax, bx, ay, by } = encuadre;
+      const x0 = Math.min(enPantalla(ax + bx * m.caja[0]), enPantalla(ax + bx * m.caja[2]));
+      const y0 = ay + by * m.caja[1], y1 = ay + by * m.caja[3];
       const abajo = y0 < 0.12;                // sin espacio arriba: la etiqueta va debajo de la mano
       chip.classList.toggle("abajo", abajo);
       chip.style.left = `${Math.min(Math.max(x0, 0), 0.82) * 100}%`;
@@ -517,10 +655,11 @@ function mostrarEstado(e) {
 
   // --- Rostro ---
   const r = e.rostro;
-  const [titulo, sub, icono] = MODOS[r.modo] ?? MODOS.SIN_ROSTRO;
+  const modo = e.navegador?.rostro === "apagado" ? "APAGADO" : r.modo;
+  const [titulo, sub, icono] = MODOS[modo] ?? MODOS.SIN_ROSTRO;
   const rostro = $("rostro");
-  if (rostro.getAttribute("data-modo") !== r.modo) {
-    rostro.setAttribute("data-modo", r.modo);
+  if (rostro.getAttribute("data-modo") !== modo) {
+    rostro.setAttribute("data-modo", modo);
     $("rostro-svg").innerHTML = ICONOS[icono];
   }
   poner($("rostro-titulo"), titulo);
@@ -646,6 +785,7 @@ function cambiarModo(modo) {
   $("selector-gestos").hidden = modo !== "gestos";
   practica.indice = 0;
   practica.mensajeHasta = 0;
+  $("retro").setAttribute("aria-busy", "false");      // Letras y Deletreo no graban: su retroalimentación se anuncia
   actualizarReferencia();
   if (modo === "letras") centrarLetra();
   sincronizarGesto();
@@ -818,10 +958,72 @@ function pintarFichas() {
 }
 
 // --- tarjeta de referencia ---
+// Pose de la seña cuando no hay video de demostración: en la versión web los videos de terceros no se publican y la
+// tarjeta quedaba con el ícono de relleno. python/exportar_web.py la saca del video del alfabeto con el mismo
+// MediaPipe: 21 puntos [x, y] en un cuadro de 0 a 1, espejados como se ve tu mano en la cámara; con movimiento,
+// varios cuadros en bucle y el recorrido de la yema que traza (punto)
+const refPose = $("ref-pose");
+const pincelPose = refPose.getContext("2d");
+let tPose = 0, rafPose = 0;
+function mostrarPose(clave) {
+  const p = practica.activa && clave && !demos[clave] ? poses[clave] ?? null : null;
+  refPose.hidden = !p;
+  $("ref-frente").classList.toggle("con-pose", !!p);
+  poner($("ref-pie"), p ? "Así se ve en tu cámara" : "Imagen de la seña");
+  if (p === poseActual) return;
+  poseActual = p;
+  cancelAnimationFrame(rafPose);
+  tPose = performance.now();
+  if (p) dibujarPose();
+}
+function dibujarPose() {
+  const p = poseActual, W = refPose.width, H = refPose.height;
+  if (!p) return;
+  if (W < 2) { rafPose = requestAnimationFrame(dibujarPose); return; }   // recién mostrado: el ResizeObserver aún no midió
+  const n = p.cuadros.length;
+  const c = p.cuadros[n > 1 ? Math.floor(((performance.now() - tPose) / 1000) * p.fps) % n : 0];
+  const lado = Math.min(W, H) * 0.84, x0 = (W - lado) / 2, y0 = (H - lado) / 2 + lado * 0.03;
+  const k = lado / 100;
+  pincelPose.clearRect(0, 0, W, H);
+  pincelPose.lineCap = "round";
+  pincelPose.lineJoin = "round";
+  if (n > 1) {                                       // el trazo completo, tenue: por dónde pasa la yema
+    pincelPose.strokeStyle = coloresMano.Der;
+    pincelPose.globalAlpha = 0.35;
+    pincelPose.lineWidth = 1.6 * k;
+    pincelPose.beginPath();
+    p.cuadros.forEach((q, i) => pincelPose[i ? "lineTo" : "moveTo"](x0 + q[2 * p.punto] * lado, y0 + q[2 * p.punto + 1] * lado));
+    pincelPose.stroke();
+    pincelPose.globalAlpha = 1;
+  }
+  pincelPose.strokeStyle = coloresMano.hueso;
+  pincelPose.lineWidth = 2.4 * k;
+  pincelPose.beginPath();
+  for (const [a, b] of conexiones) {
+    pincelPose.moveTo(x0 + c[2 * a] * lado, y0 + c[2 * a + 1] * lado);
+    pincelPose.lineTo(x0 + c[2 * b] * lado, y0 + c[2 * b + 1] * lado);
+  }
+  pincelPose.stroke();
+  pincelPose.fillStyle = coloresMano.Der;
+  for (let i = 0; i < 21; i++) {
+    pincelPose.beginPath();
+    pincelPose.arc(x0 + c[2 * i] * lado, y0 + c[2 * i + 1] * lado, (PUNTAS.has(i) ? 3.4 : 2.4) * k, 0, Math.PI * 2);
+    pincelPose.fill();
+  }
+  if (n > 1) rafPose = requestAnimationFrame(dibujarPose);
+}
+new ResizeObserver(() => {                           // tamaño del canvas solo al cambiar el de la tarjeta
+  const r = refPose.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  refPose.width = Math.max(1, Math.round(r.width * dpr));
+  refPose.height = Math.max(1, Math.round(r.height * dpr));
+  if (poseActual && poseActual.cuadros.length === 1) dibujarPose();
+}).observe(refPose);
+
 // Demostración: clip del video original de la seña (ui_panel.demostraciones), en bucle entre inicio y fin
 const demo = $("demo-video");
 let demoActual = null;
 function mostrarDemo(clave) {
+  mostrarPose(clave);
   const d = practica.activa && clave ? demos[clave] : null;
   $("ref-demo").hidden = !d;
   $("ref-frente").classList.toggle("con-demo", !!d);
@@ -958,6 +1160,9 @@ function mostrarDiagnosticoGesto(g, diagnostico) {
 function evaluarGesto(e) {
   const g = e.gesto;
   const r = g?.resultado;
+  // Mientras graba, el contador cambia cada 0.1 s: aria-busy calla la región en vivo; se apaga antes de escribir el
+  // resultado (llega cuando ya no graba) para que ese sí se anuncie
+  atributo($("retro"), "aria-busy", String(g?.fase === "grabando"));
   if (r && r.mejor && r.objetivo === practica.gesto && !practica.ocupada) {
     if (r.acierto) acierto(r.objetivo);
     else falloGesto(r);
@@ -1178,6 +1383,9 @@ const TECLAS = { " ": "ESPACIO", Backspace: "BORRAR", c: "LIMPIAR", l: "LEER", d
 document.addEventListener("keydown", (ev) => {
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
   if (ev.target instanceof HTMLInputElement) return;     // escribiendo una palabra de práctica
+  // Espacio con un control enfocado por TECLADO (Tab: botón, pestaña, interruptor): lo activa, como en cualquier
+  // página. :focus-visible no se cumple tras un clic con el mouse, así que ahí Espacio sigue escribiendo un espacio
+  if (ev.key === " " && ev.target instanceof Element && ev.target !== document.body && ev.target.matches(":focus-visible")) return;
   const tecla = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
   if (tecla === "Escape") { abrirGuia(false); return; }
   if (tecla === "g" || tecla === "t") {
