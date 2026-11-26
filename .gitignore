@@ -33,3 +33,5 @@ web/pruebas/fixtures/
 *.mp4
 *.webm
 *.mkv
+# Variables locales de Vercel (vercel env pull)
+.env*
