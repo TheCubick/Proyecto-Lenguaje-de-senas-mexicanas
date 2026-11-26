@@ -1215,7 +1215,9 @@ Proyecto/
 │   └── gestos_vivo.csv      # Evaluaciones de frases en vivo (ignorado por Git)
 ├── docs/
 │   ├── DOCUMENTACION.md     # Este documento
-│   └── errores_detectado.txt # Pendientes anotados a mano
+│   ├── DATASET.md           # Dataset y entrenamiento
+│   ├── PRUEBAS_ANDROID.md   # Pruebas del motor del navegador en Android por USB
+│   └── img/gatito.webp      # Animación del README
 ├── .vscode/
 │   ├── launch.json          # F5: python/server.py con el Python de venv
 │   └── settings.json        # Intérprete, python/ para Pylance y perfil de PowerShell

@@ -13,10 +13,21 @@ Thumbs.db
 
 # Dataset generado y videos de entrada (los videos de terceros no se publican; dataset_config.json sí se versiona)
 dataset/
-*.json.bak
+*.bak
 *.npz
 gestos_vivo.csv
+requiere_anotacion_manual.txt
 videos/
+# Evidencia de las pruebas en teléfonos (capturas, videos, informe): se queda en la PC
+pruebas_mobil/
+# Original pesado del README (3.2 MB); se publica docs/img/gatito.webp
+docs/img/gatito.gif
+# MCP del proyecto (Vercel): quien clone el repo no tiene que aprobarlo
+.mcp.json
+# Skills de terceros (las restaura `npx skills` desde skills-lock.json); la del proyecto, .claude/skills/verificar-lsm, sí se versiona
+.agents/
+.claude/skills/karpathy-guidelines/
+.claude/skills/web-design-guidelines/
 web/pruebas/fixtures/
 .vercel/
 *.mp4

@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/gatito.gif" alt="Gatito bailando" width="160">
+  <img src="docs/img/gatito.webp" alt="Gatito bailando" width="160" height="160">
 </p>
 
 Proyecto de la materia Inteligencia Artificial. Con una cámara web reconoce en tiempo real el **alfabeto de la LSM** (con cualquiera de las dos manos o con ambas), **frases con movimiento** y **gestos del rostro**. Lo convierte en texto, lo **dice en voz alta** y lo muestra en una **app web** instalable (PWA) con tema claro y oscuro y un **Modo Práctica** para aprender las señas.
@@ -49,7 +49,7 @@ Funciona de dos maneras con la misma interfaz:
 | <img src="https://cdn.simpleicons.org/fastapi" alt="FastAPI" title="FastAPI" width="28" height="28"> | **FastAPI + uvicorn + WebSocket** | Servidor local: sirve la interfaz y manda el estado por fotograma como JSON; el video sale por MJPEG |
 |  | **SAPI de Windows (pywin32) / pyttsx3** | Voz en español en un hilo propio, sin congelar la cámara |
 | <img src="https://cdn.simpleicons.org/html5" alt="HTML5" title="HTML5" width="28" height="28"> <img src="https://cdn.simpleicons.org/css" alt="CSS" title="CSS" width="28" height="28"> <img src="https://cdn.simpleicons.org/javascript" alt="JavaScript" title="JavaScript" width="28" height="28"> | **HTML, CSS y JavaScript** | Interfaz sin dependencias: esqueleto de las manos en `<canvas>`, temas, Modo Práctica |
-| <img src="https://cdn.simpleicons.org/pwa" alt="PWA" title="PWA" width="28" height="28"> | **PWA (manifest + metas móviles)** | La interfaz se instala como app y se adapta a celular (App Shell de pantalla completa) |
+| <img src="https://cdn.simpleicons.org/pwa" alt="PWA" title="PWA" width="28" height="28"> | **PWA (manifest, metas móviles y Service Worker)** | La interfaz se instala como app, se adapta a celular (App Shell de pantalla completa) y guarda modelos y plantillas para arrancar rápido la segunda vez |
 | <img src="https://cdn.simpleicons.org/mediapipe" alt="MediaPipe" title="MediaPipe" width="28" height="28"> <img src="https://cdn.simpleicons.org/webassembly" alt="WebAssembly" title="WebAssembly" width="28" height="28"> | **MediaPipe Tasks JS + `getUserMedia`** | El mismo reconocimiento dentro del navegador, sin Python |
 |  | **Web Speech API** | Voz en la versión del navegador |
 |  | **Levenberg-Marquardt propio** | `solvePnP` reescrito en JavaScript, porque en el navegador no hay OpenCV |
@@ -98,7 +98,8 @@ Proyecto/
 ├── static/        # Interfaz web (HTML, CSS, JS) y archivos de la PWA; es la misma para los dos motores
 ├── web/           # Motor portado a JavaScript (web/motor), plantillas (web/datos) y pruebas de paridad
 ├── datos/         # Cortes de los videos (dataset_config.json); videos y dataset no se suben
-├── docs/          # Documentación técnica y del dataset
+├── docs/          # Documentación técnica, del dataset y de pruebas en Android
+├── requirements.txt # Dependencias de Python (versiones exactas)
 ├── vercel.json    # Publicación en Vercel (solo static/ y web/)
 └── CLAUDE.md      # Mapa compacto del código para el asistente de programación
 ```
@@ -107,3 +108,4 @@ Proyecto/
 
 - [Documentación técnica](docs/DOCUMENTACION.md): arquitectura, alfabeto, decisiones de diseño, cifras y metodología completa.
 - [Dataset y entrenamiento](docs/DATASET.md): extracción desde videos, aumento de datos, auto-etiquetado y calibración.
+- [Pruebas en Android por USB](docs/PRUEBAS_ANDROID.md): `adb`, `scrcpy`, `chrome://inspect`, parámetros de medición y solución de errores.
