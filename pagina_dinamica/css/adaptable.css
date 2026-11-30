@@ -1,0 +1,243 @@
+/* Distribución según el equipo. Escritorio: video + barra de acciones a la izquierda y el panel a toda la altura de la derecha.
+   Laptops de poca altura, tablets (una columna que se desplaza) y app móvil (≤ 768 px, 100dvh sin scroll de página). */
+
+/* ================= Escritorio ================= */
+.escenario {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 27vw, 420px);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 12px 16px;
+  min-height: 0;
+}
+.video { grid-column: 1; grid-row: 1; }
+.acciones { grid-column: 1; grid-row: 2; }
+.panel { grid-column: 2; grid-row: 1 / span 2; }
+
+/* ================= Laptops de poca altura (≤ 860 px) ================= */
+@media (max-height: 860px) and (min-width: 1001px) {
+  .app { gap: 12px; padding-top: 12px; padding-bottom: 14px; }
+  .escenario { gap: 10px 12px; }
+  .panel { gap: 10px; }
+  .estado-sis { height: 34px; }
+  .acciones { padding: 5px; }
+  .anillo { width: clamp(120px, 18vh, 170px); }
+  .letra { font-size: clamp(56px, 8vh, 84px); }
+  .lado-etiqueta { margin-top: 10px; }
+  .estado-texto { margin-top: 6px; font-size: calc(13px * var(--escala)); }
+  .como { margin-top: 10px; padding: 10px 14px; }
+  .como p { font-size: calc(13px * var(--escala)); margin-top: 4px; }
+  .velocidad { margin-top: 10px; padding-top: 10px; gap: 6px; }
+  .mano-mini { padding: 9px 12px 15px; }
+  .rostro { padding: 11px 14px; }
+  .rostro .rotulo { display: none; }
+  .rostro-icono { width: 40px; height: 40px; border-radius: 12px; }
+  .rostro-carga, .cejas { margin-top: 9px; }
+  .cejas { padding-top: 9px; }
+  .practica { gap: 10px; padding: 12px 14px; }
+  .ref-frente { grid-template-columns: 92px minmax(0, 1fr); }
+  .ref-letra { font-size: 40px; }
+  .pantalla-subs { margin-top: 10px; padding: 10px 24px; }
+}
+
+/* ================= Tablets: una columna, la página se desplaza ================= */
+@media (max-width: 1000px), (max-height: 620px) {
+  body { overflow: auto; }
+  .app { height: auto; min-height: 100dvh; gap: 12px; padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .escenario { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 12px; }
+  .video, .acciones, .panel { grid-column: 1; grid-row: auto; }
+  .lienzo-marco { display: flex; justify-content: center; height: auto; flex: none; container-type: normal; }
+  .lienzo { width: min(100%, calc(70vh * var(--ar))); }
+  .panel { overflow: visible; }
+  .vista-home { overflow: visible; }
+}
+
+/* Con dedo (tableta o móvil) los controles de la hoja miden 44 px */
+@media (max-width: 768px), (pointer: coarse) {
+  .segmentado button { height: var(--toque); }
+  .chips button { height: var(--toque); min-width: var(--toque); }
+  .form-palabra input, .form-palabra button { height: var(--toque); }
+}
+
+/* ================= App móvil (≤ 768 px): 100dvh sin scroll de página =================
+   Pila: barra superior · visor (con el HUD flotando encima) · texto traducido · barra de acciones · hoja con el contenido.
+   El HUD (anillo y manos) y el chip de FPS salen del flujo y se anclan al visor con las mismas variables de medida; no hay
+   transform ni filter en ningún ancestro, por eso position:absolute cuenta desde .app. */
+@media (max-width: 768px) {
+  :root {
+    --gutter: 16px; --alto-barra: 56px; --sep: 8px; --alto-subs: 72px;
+    --arriba: max(6px, env(safe-area-inset-top));
+    --lado: max(var(--gutter), env(safe-area-inset-left));
+    --lado-d: max(var(--gutter), env(safe-area-inset-right));
+    --y-visor: calc(var(--arriba) + var(--alto-barra) + var(--sep));      /* borde superior del visor */
+    /* Alto del visor: la cámara del teléfono llega vertical (3:4) y, a lo ancho, empujaba lo demás fuera de la pantalla
+       (SE 2: 375 x 667). El visor tiene un alto máximo y el video lo llena con object-fit: cover (js/esqueleto.js recorta
+       igual el esqueleto). --fijo = todo lo que no es visor ni hoja. La hoja llega al borde inferior (su relleno cubre el
+       área segura) */
+    --alto-acciones: 62px;
+    --bloque-texto: calc(var(--alto-subs) + var(--sep));                  /* caja del texto traducido (no hay en Práctica) */
+    --fijo: calc(var(--y-visor) + var(--bloque-texto) + var(--alto-acciones) + 2 * var(--sep));
+    --visor-amplio: max(180px, calc(100dvh - var(--fijo) - 132px));          /* Traducir: la hoja asoma ≥ 132 px */
+    /* Práctica / Guía: la mitad de lo que queda, entre 200 px y 46dvh. Con 140 px (2026-11-19) la cámara vertical
+       recortada al centro cortaba bajo la nariz y la mano frente al pecho no cabía (Moto G7 Play, 360 x ~630 útil) */
+    --visor-compacto: clamp(200px, calc((100dvh - var(--fijo)) * .5), 46dvh);
+    --alto-visor: var(--visor-amplio);
+  }
+  :root:has(.panel[data-vista="practica"]) { --bloque-texto: 0px; --alto-visor: var(--visor-compacto); }
+  :root:has(.guia.abierta) { --alto-visor: var(--visor-compacto); }
+  html, body { overscroll-behavior: none; }
+  body { overflow: hidden; }
+  .app {
+    position: relative; height: 100dvh; min-height: 0; max-width: none; gap: var(--sep);
+    grid-template-rows: var(--alto-barra) minmax(0, 1fr);
+    padding: var(--arriba) var(--lado-d) 0 var(--lado);
+  }
+  .vista-home { padding-bottom: max(var(--e5), env(safe-area-inset-bottom)); }
+
+  /* --- Barra superior: volver, título, estado de la conexión y menú --- */
+  .barra-sup { gap: 4px; }
+  .titulo-vista { font-size: 20px; }
+  .estado-sis { height: auto; padding: 0; background: none; border: 0; box-shadow: none; }
+  .en-vivo { font-size: 12px; }
+  .estado-sis .fps {                                   /* FPS y latencia: chip flotante arriba del visor */
+    position: absolute; z-index: 4; top: calc(var(--y-visor) + 10px); left: 50%; transform: translateX(-50%);
+    margin: 0; padding: 5px 11px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px;
+    background: var(--vidrio); color: #c7ccd9; font: 500 11px/1 var(--fuente-mono); pointer-events: none;
+  }
+  .fps b { color: #fff; font-weight: 500; }
+
+  /* --- Visor: el propio video, redondeado; el texto traducido va debajo --- */
+  .escenario { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: var(--sep); }
+  .video, .acciones, .panel { grid-column: 1; }
+  .video { grid-row: 1; position: relative; padding: 0; gap: var(--sep); background: none; border: 0; box-shadow: none; border-radius: 0; }
+  .lienzo-marco { display: block; height: auto; flex: none; container-type: normal; }
+  .lienzo {                                            /* alto fijo (sin transición: el lienzo no se redimensiona por cuadro) */
+    width: 100%; aspect-ratio: auto; border-radius: var(--radio);
+    height: min(var(--alto-visor), calc((100vw - var(--lado) - var(--lado-d)) / var(--ar)));
+  }
+  .visor { inset: 8px; }
+  .visor i { width: 20px; height: 20px; }
+  .boton-voltear { top: 10px; right: 10px; }
+  .modo-esqueleto { top: auto; bottom: 10px; left: 10px; }
+  .diagnostico { top: 64px; bottom: auto; left: auto; right: 10px; max-width: calc(100% - 128px); font-size: 9.5px; padding: 7px 9px; }   /* Diagnóstico (D) */
+  .capa-subs { display: flex; flex-direction: column; gap: 6px; }
+  .pantalla-subs { display: flex; align-items: center; min-height: var(--alto-subs); margin: 0; padding: 10px 14px; }
+  .subtitulos { width: 100%; font-size: calc(clamp(19px, 5.6vw, 25px) * var(--escala)); }
+  .subtitulos.vacio::before { font-size: 12.5px; line-height: 1.9; }
+  .gesto-diag { margin: 0; padding: 6px 10px; border-radius: 10px; background: var(--superficie-2); white-space: normal; text-align: left; font-size: 10.5px; }
+  :root:has(.panel[data-vista="practica"]) .pantalla-subs { display: none; }    /* Práctica: el avance está en la hoja */
+
+  /* --- HUD translúcido: anillo de progreso y manos, en la esquina superior izquierda del visor (la derecha es del botón de voltear) --- */
+  .sena-tarjeta { display: contents; }
+  .sena, .manos {                                      /* sobre el video: siempre colores de tema oscuro */
+    --texto: #e6ebf5; --suave: #b4c0d9; --tenue: #9daaca; --apagado: #5a6a8e; --linea: rgba(166, 190, 255, .22);
+    --borde: rgba(255, 255, 255, .13); --superficie-2: #183059; --verde: #34e0a1; --ambar: #ffc247; --azul-claro: #7fd4f5;
+    --izq: #7b93ff; --der: #22d3ee; --brillo-verde: rgba(52, 224, 161, .42);
+    color: var(--texto);                               /* el color heredado del body ya es el del tema claro */
+  }
+  .sena {
+    position: absolute; z-index: 4; top: calc(var(--y-visor) + 10px); left: calc(var(--lado) + 10px);
+    width: 92px; padding: 7px 0; border-radius: 22px; background: var(--vidrio); border: 1px solid rgba(255, 255, 255, .14);
+  }
+  .anillo { width: 64px; }
+  .anillo::before, .anillo::after { display: none; }
+  .anillo circle { stroke-width: 13; }
+  .letra { font-size: 28px; }
+  .letra.larga { font-size: 10px; letter-spacing: 0; }
+  .letra::before { inset: 14%; }
+  .lado-etiqueta { display: none; }
+  .manos {
+    position: absolute; z-index: 4; top: calc(var(--y-visor) + 100px); left: calc(var(--lado) + 10px);
+    width: 92px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .panel[data-vista="practica"] .manos { top: calc(var(--y-visor) + 10px); }    /* sin anillo en Práctica */
+  /* Píldora en dos renglones (punto + lado arriba, seña abajo): en 92 px, «Espacio» o «Borrar» en el mismo renglón se encimaban */
+  .mano-mini {
+    grid-template-columns: auto minmax(0, 1fr); column-gap: 6px; row-gap: 1px; padding: 5px 9px 8px; border-radius: 13px;
+    background: var(--vidrio); border: 1px solid rgba(255, 255, 255, .14); box-shadow: none;
+  }
+  .mini-estado { display: none; }
+  .mini-lado { font-size: 10.5px; }
+  .mini-letra { grid-column: 1 / -1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+  .mini-letra.larga { font-size: 13px; }
+  .mini-barra { left: 9px; right: 9px; bottom: 3px; height: 2px; }
+  /* Con la guía abierta: anillo chico y sin píldoras (las etiquetas sobre cada mano siguen en el video) */
+  body:has(.guia.abierta) .manos { display: none; }
+  body:has(.guia.abierta) .anillo { width: 50px; }
+  body:has(.guia.abierta) .sena { width: 74px; padding: 5px 0; }
+
+  /* --- Barra de acciones: icono con etiqueta debajo; los seis (siete con Guardar) caben en 328 px, cada uno de 44 px o más --- */
+  .acciones { grid-row: 2; flex-wrap: nowrap; justify-content: space-between; gap: 0; padding: 4px; overflow-x: auto; scrollbar-width: none; border-radius: 20px; }
+  .acciones::-webkit-scrollbar { display: none; }
+  .acciones button {
+    flex: 1 1 auto; flex-direction: column; gap: 3px; min-width: var(--toque); height: calc(var(--alto-acciones) - 8px); padding: 5px 1px 4px;
+    font-size: 10px; line-height: 1.1; border-radius: 14px; white-space: nowrap;
+  }
+  .acciones .btn-tono, .acciones .btn-tono:hover:not(:disabled) { color: var(--suave); background: transparent; border-color: transparent; }
+  .acciones .btn-tono:active:not(:disabled) { background: color-mix(in srgb, var(--c) 18%, transparent); }
+  .acciones button svg { width: 20px; height: 20px; color: var(--c); }
+  .acciones .accion-guardar, .acciones .accion-guardar:hover:not(:disabled) { color: var(--sobre-color); background: var(--primario); border-color: transparent; }
+  .acciones .accion-guardar { order: -1; }              /* primero: en un teléfono angosto la barra se desliza y no debe quedar fuera de vista */
+  .acciones .accion-guardar svg { color: currentColor; }
+  .acciones .accion-guardar:disabled { color: var(--tenue); background: var(--superficie-2); }
+  .separador { display: none; }
+
+  /* --- Hoja con el contenido (Traducir o Práctica): se desplaza por dentro, la página no. Las pestañas quedan fijas arriba --- */
+  .panel {
+    grid-row: 3; min-height: 0; gap: 10px; padding: 0 12px max(24px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain;
+    scroll-padding: 64px 0 24px; -webkit-overflow-scrolling: touch;     /* arriba, lo que tapan las pestañas fijas */
+    background: var(--superficie); border: 1px solid var(--borde); border-bottom: 0; border-radius: var(--radio) var(--radio) 0 0; box-shadow: var(--sombra);
+  }
+  .panel > *, .sena-tarjeta > * { flex-shrink: 0; }                    /* la hoja se desplaza; nada se aplasta para caber */
+  .panel .tarjeta { background: var(--superficie-2); box-shadow: none; }
+  .pestanas {
+    position: sticky; top: 0; z-index: 2; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0 -12px; padding: 8px 12px 6px;
+    border: 0; border-radius: 0; box-shadow: none; background: var(--superficie);
+  }
+  .pestanas .solo-movil { display: inline-flex; }
+  .pestanas button { --c: var(--azul-claro); border-radius: 14px; color: var(--tenue); }
+  .pestanas #tab-practica { --c: var(--violeta); }
+  .pestanas #tab-guia { --c: var(--verde); }
+  .pestanas button[aria-selected="true"], .pestanas button[aria-selected="true"]:hover { color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+  body:has(.guia.abierta) .pestanas button[aria-selected="true"]:not(#tab-guia) { color: var(--tenue); background: transparent; }
+  .pestana-indicador { display: none; }
+  .estado-texto { margin: 0; min-height: 0; font-size: calc(13px * var(--escala)); text-align: center; }
+  .como { margin: 0; padding: 10px 14px; }
+  .velocidad { margin: 0; padding: 0; border-top: 0; align-items: stretch; }
+  .ajuste { margin: 0; padding: 10px 14px; border: 1px solid var(--borde); border-radius: 16px; background: var(--superficie-2); }
+  .velocidad .rotulo, .velocidad small { text-align: center; }
+  .rostro { padding: 11px 14px; }
+  .practica { padding: 12px; }
+  .practica-cabeza { flex-direction: column; align-items: stretch; }
+  .segmentado { display: flex; }
+  .segmentado button { flex: 1; }
+  .marcador { justify-content: center; }
+  .ref-frente { grid-template-columns: 84px minmax(0, 1fr); }
+  .ref-frente.con-pose { grid-template-columns: 112px minmax(0, 1fr); }   /* la mano dibujada necesita más que la letra */
+  .ref-letra { font-size: 36px; }
+  .grabar-muestra { flex-wrap: wrap; }
+
+  /* --- Guía: hoja inferior que ocupa el lugar de la hoja de contenido, bajo el visor compacto, el texto y la barra de acciones
+     (quedan a la vista; el fondo no oscurece) --- */
+  .guia-fondo { z-index: 9; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .guia {
+    z-index: 11; left: 0; right: 0; width: auto; bottom: 0;
+    top: calc(var(--y-visor) + var(--alto-visor) + var(--bloque-texto) + var(--alto-acciones) + 2 * var(--sep));
+    border: 1px solid var(--borde-fuerte); border-bottom: 0; border-radius: var(--radio) var(--radio) 0 0;
+    box-shadow: 0 -18px 44px -12px rgba(0, 0, 0, .5); transform: translateY(calc(100% + 60px));
+  }
+  .guia.abierta { transform: none; }
+  .app[data-pantalla="home"] ~ .guia { top: calc(var(--y-visor) + var(--e5)); }     /* en Home no hay visor ni barra que dejar a la vista */
+  .guia-cabeza { padding: 20px 18px 12px; }
+  .guia-lista { overscroll-behavior: contain; }
+  .guia-pie { padding: 12px 18px 14px; }
+}
+/* Teléfonos cortos (SE 2: 667 px; Android 360 x 800 con la barra del navegador): barra de acciones más baja (botones de 44 px) */
+@media (max-width: 768px) and (max-height: 760px) {
+  :root { --alto-acciones: 52px; }
+  .acciones button { gap: 2px; padding-top: 3px; }
+  .acciones button svg { width: 18px; height: 18px; }
+}
+@media (max-width: 380px) {
+  #conexion-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }   /* queda el punto de estado */
+  .titulo-vista { font-size: 18px; }
+}

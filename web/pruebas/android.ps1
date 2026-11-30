@@ -26,7 +26,7 @@ $modelo = (& $adb -s $serie shell getprop ro.product.model).Trim()
 & $adb -s $serie reverse "tcp:$Puerto" "tcp:$Puerto" | Out-Null
 Write-Host "Conectado: $modelo ($serie). adb reverse tcp:$Puerto listo." -ForegroundColor Green
 
-$base = "http://localhost:$Puerto/static/index.html?motor=navegador&perf=1"
+$base = "http://localhost:$Puerto/pagina_dinamica/index.html?motor=navegador&perf=1"
 Write-Host ""
 Write-Host "Abre en el Chrome del CELULAR (o tócalo en la pestaña que abre este script):"
 Write-Host "  Configuración automática : $base"

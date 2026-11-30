@@ -1,4 +1,4 @@
-"""Servidor web local del Traductor LSM: sirve la interfaz (static/), el estado por WebSocket y el video por MJPEG.
+"""Servidor web local del Traductor LSM: sirve la interfaz (pagina_dinamica/), el estado por WebSocket y el video por MJPEG.
 
 Ejecutar:  .\\venv\\Scripts\\python.exe python\\server.py   -> abre http://localhost:5000 en el navegador predeterminado.
 - /ws: por cada frame procesado, UN mensaje de texto (JSON: señas, texto, rostro y coordenadas de las manos,
@@ -13,6 +13,7 @@ Python es el único dueño de la cámara (en Windows el navegador no siempre pue
 """
 import asyncio
 import json
+import mimetypes
 import queue
 import sys
 import threading
@@ -34,7 +35,11 @@ from voice_engine import VOZ_HABILITADA, VozAsincrona
 
 HOST, PUERTO = "127.0.0.1", 5000
 URL = f"http://localhost:{PUERTO}"
-ESTATICOS = Path(__file__).resolve().parent.parent / "static"   # python/ y static/ son carpetas hermanas
+ESTATICOS = Path(__file__).resolve().parent.parent / "pagina_dinamica"   # python/ y pagina_dinamica/ son carpetas hermanas
+# La interfaz son módulos ES (pagina_dinamica/js/): el navegador los rechaza si el tipo no es JavaScript, y en Windows
+# mimetypes lee el registro, donde .js puede figurar como text/plain y .webp (banner e iconos) no figura
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("image/webp", ".webp")
 ACCIONES = set(ACCIONES_TEXTO) | {"DIAGNOSTICO", "RECALIBRAR", "GUARDAR_MUESTRA", "LEER"}
 
 
@@ -121,16 +126,16 @@ async def ciclo_de_vida(app):
 
 
 app = FastAPI(lifespan=ciclo_de_vida, docs_url=None, redoc_url=None, openapi_url=None)
-app.mount("/static", StaticFiles(directory=ESTATICOS), name="static")
+app.mount("/pagina_dinamica", StaticFiles(directory=ESTATICOS), name="pagina_dinamica")
 
 
 @app.middleware("http")
 async def sin_cache(request, siguiente):
-    """La interfaz (/ y /static/) se revalida en cada carga: sin esto el navegador reusaba su copia en caché y,
+    """La interfaz (/ y /pagina_dinamica/) se revalida en cada carga: sin esto el navegador reusaba su copia en caché y,
     tras actualizar los archivos, mostraba la página vieja con el motor nuevo (2026-11-10). Con ETag la respuesta
     es un 304 sin cuerpo si nada cambió."""
     respuesta = await siguiente(request)
-    if request.url.path == "/" or request.url.path.startswith("/static/"):
+    if request.url.path == "/" or request.url.path.startswith("/pagina_dinamica/"):
         respuesta.headers["Cache-Control"] = "no-cache"
     return respuesta
 

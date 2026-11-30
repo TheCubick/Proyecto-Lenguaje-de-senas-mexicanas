@@ -44,7 +44,7 @@ self.addEventListener("fetch", (e) => {
     if (CDN.has(url.hostname)) e.respondWith(primeroCache(peticion));
   } else if (SIN_CADUCAR.test(url.pathname) || (url.pathname.endsWith("/plantillas.bin") && url.searchParams.has("v"))) {
     e.respondWith(primeroCache(peticion));
-  } else if (peticion.mode === "navigate" || /^\/(static|web)\//.test(url.pathname)) {
+  } else if (peticion.mode === "navigate" || /^\/(pagina_dinamica|web)\//.test(url.pathname)) {
     e.respondWith(primeroRed(peticion));
   }
 });

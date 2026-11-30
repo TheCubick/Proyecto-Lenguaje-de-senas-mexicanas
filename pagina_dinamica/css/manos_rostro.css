@@ -1,0 +1,55 @@
+/* Estado de cada mano (Izq / Der) y tarjeta del rostro (cejas, negar, asentir). En el móvil las manos son parte del HUD del visor. */
+
+.manos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: none; }
+.mano-mini {
+  position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
+  padding: 12px 14px 17px; border-radius: 18px; overflow: hidden; transition: var(--trans);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, 0) 50%), var(--superficie);
+  border: 1px solid var(--borde); box-shadow: var(--sombra-sm);
+}
+.mini-punto { width: 9px; height: 9px; border-radius: 50%; background: var(--color-lado); opacity: .35; transition: var(--trans); }
+.mini-info { display: flex; flex-direction: column; min-width: 0; }
+.mini-lado { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-estado { font-size: 12px; color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-letra { font: 800 28px/1 var(--fuente-display); letter-spacing: -.03em; color: var(--apagado); transition: var(--trans); white-space: nowrap; }
+.mini-letra.larga { font-size: 18px; letter-spacing: -.01em; }        /* Espacio / Borrar: no pisan «Izquierda» */
+.mini-barra { position: absolute; left: 14px; right: 14px; bottom: 8px; height: 3px; border-radius: 3px; background: var(--linea); overflow: hidden; }
+.mini-barra span { display: block; height: 100%; width: 0; background: var(--color-lado); transition: width .1s linear; }
+.mano-mini:not([data-estado="ninguna"]) { border-color: color-mix(in srgb, var(--color-lado) 38%, var(--borde)); box-shadow: inset 3px 0 0 var(--color-lado), var(--sombra-sm); }
+.mano-mini:not([data-estado="ninguna"]) .mini-punto { opacity: 1; box-shadow: 0 0 10px var(--color-lado); }
+.mano-mini:not([data-estado="ninguna"]) .mini-letra { color: var(--texto); }
+.mano-mini[data-estado="registrada"] { border-color: color-mix(in srgb, var(--verde) 48%, transparent); box-shadow: inset 3px 0 0 var(--verde), var(--sombra-sm); }
+.mano-mini[data-estado="registrada"] .mini-letra { color: var(--verde); }
+.mano-mini.ausente .mini-estado { color: var(--tenue); }
+
+.rostro { padding: 14px 16px; --acento: var(--suave); flex: none; }
+.rostro-fila { display: flex; align-items: center; gap: 14px; }
+.rostro-icono {
+  width: 46px; height: 46px; flex: none; border-radius: 14px; display: grid; place-items: center;
+  color: var(--acento); background: color-mix(in srgb, var(--acento) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--acento) 30%, transparent); transition: var(--trans);
+}
+.rostro-icono svg { width: 23px; height: 23px; }
+.rostro-info { display: flex; flex-direction: column; min-width: 0; }
+.rostro-info strong { font: 700 16px/1.25 var(--fuente-display); margin-top: 1px; color: var(--acento); transition: var(--trans); }
+.rostro-sub { font-size: calc(12.5px * var(--escala)); color: var(--suave); margin-top: 2px; line-height: 1.4; }
+.rostro[data-modo="NEUTRO"] { --acento: var(--texto); }
+.rostro[data-modo="CEJAS"], .rostro[data-modo="PREGUNTA"] { --acento: var(--azul); }
+.rostro[data-modo="NEGACION"] { --acento: var(--rojo); }
+.rostro[data-modo="AFIRMACION"] { --acento: var(--verde); }
+.rostro[data-modo="CALIBRANDO"] { --acento: var(--ambar); }
+.rostro[data-modo="SIN_ROSTRO"], .rostro[data-modo="TAPADO"], .rostro[data-modo="APAGADO"] { --acento: var(--tenue); }
+.rostro[data-modo="CALIBRANDO"] .rostro-icono svg { animation: respirar 1.4s ease-in-out infinite; }
+.rostro[data-modo="PREGUNTA"] .rostro-icono, .rostro[data-modo="NEGACION"] .rostro-icono,
+.rostro[data-modo="AFIRMACION"] .rostro-icono { animation: pulso-brillo .6s ease-out; }
+@keyframes respirar { 50% { opacity: .45; } }
+.rostro-carga { margin-top: 12px; height: 4px; border-radius: 4px; background: var(--linea); overflow: hidden; }
+.rostro-carga span { display: block; height: 100%; width: 0; background: var(--acento); border-radius: 4px; transition: width .15s linear; }
+.cejas { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--borde); }
+.cejas-cabeza { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--tenue); }
+.cejas-cabeza b { color: var(--suave); font-weight: 600; font-variant-numeric: tabular-nums; }
+.cejas-medidor { position: relative; margin-top: 8px; height: 5px; border-radius: 5px; background: var(--linea); }
+.cejas-medidor span { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 5px; background: var(--tenue); transition: width .15s linear, background-color .3s ease; }
+.cejas-medidor span.arriba { background: var(--azul); }
+.cejas-medidor i { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 2px; background: var(--suave); }
+.cabeza { display: block; margin-top: 8px; font-size: 12px; color: var(--tenue); font-variant-numeric: tabular-nums; }

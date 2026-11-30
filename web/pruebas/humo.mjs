@@ -1,6 +1,6 @@
 // Prueba de humo del motor del navegador (web/motor/motor.js) en Node: cámara, reloj, requestAnimationFrame y
 // MediaPipe simulados (mp_falso/); los landmarks salen de los fixtures de Python. Se maneja como lo hace
-// static/app.js: carga, config, fotogramas, Diagnóstico, Pausar y cámara sin permiso.
+// pagina_dinamica/js/: carga, config, fotogramas, Diagnóstico, Pausar y cámara sin permiso.
 // Uso (desde la raíz): node web/pruebas/humo.mjs
 import { readFileSync } from "node:fs";
 
@@ -72,7 +72,7 @@ for (const nombre of ["alfabeto", "frases"]) {
   globalThis.OPCIONES_MP = [];
 }
 
-// Sin permiso de cámara: debe avisar con un error (app.js muestra Reintentar)
+// Sin permiso de cámara: debe avisar con un error (la interfaz muestra Reintentar)
 permiso = false;
 const m2 = new MotorLocal(), msgs = [];
 m2.onmessage = (ev) => msgs.push(JSON.parse(ev.data));

@@ -1,4 +1,4 @@
-// Qué se muestra de cada mano y el estado JSON por fotograma que consume static/app.js (port de python/ui_panel.py).
+// Qué se muestra de cada mano y el estado JSON por fotograma que consume pagina_dinamica/js/ (port de python/ui_panel.py).
 // La configuración (guía del alfabeto, huesos, bases de los trazos, frases) llega hecha en web/datos/config.json.
 import { LADOS, LETRAS_TIPEABLES, POSES_SILENCIOSAS, PUNTO_DE_POSE } from "./manos.js";
 

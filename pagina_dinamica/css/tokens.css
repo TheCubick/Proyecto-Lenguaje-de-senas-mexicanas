@@ -1,0 +1,96 @@
+/* Traductor LSM · tokens de diseño: color (claro y oscuro), tipografía, radios y retícula de 8 pt.
+   Dos temas por variables: [data-theme="dark"] (:root) y [data-theme="light"]. Los lee el JS (js/esqueleto.js,
+   practica_eval.js): --izq, --der, --verde, --azul, --ambar, --azul-claro y --suave; no renombrarlas.
+   Paleta de marca: azul marino #00205B, turquesa #009FDF (aclarado/oscurecido para cumplir contraste) y amarillo #FFCD00.
+   Contraste WCAG medido (texto 4.5:1, controles 3:1) de cada color contra fondo, superficie, superficie-2 y su
+   propio tinte del 12 %: docs/AUDITORIA_FIGMA.md. Si cambias un color, repite la medición. */
+
+:root, [data-theme="dark"] {
+  --fondo: #0b1b3a;
+  --brillo-a: rgba(77, 195, 240, .12);
+  --brillo-b: rgba(255, 205, 0, .05);
+  --superficie: #12254a;
+  --superficie-2: #183059;
+  --superficie-3: #21396b;
+  --borde: rgba(166, 190, 255, .14);
+  --borde-fuerte: rgba(166, 190, 255, .26);
+  --borde-control: #7b88a8;           /* borde de un control que debe verse (3:1): botón secundario, campos */
+  --linea: rgba(166, 190, 255, .14);
+  --texto: #e6ebf5;
+  --suave: #b4c0d9;
+  --tenue: #9daaca;
+  --apagado: #3a4a6e;                 /* solo decorativo: letra en reposo, pistas vacías */
+  --azul: #4dc3f0;
+  --azul-claro: #7fd4f5;
+  --verde: #34e0a1;
+  --ambar: #ffc247;
+  --rojo: #ff8a99;
+  --violeta: #b8a6ff;
+  --violeta-fill: #b8a6ff;            /* relleno con texto --sobre-color */
+  --primario: #4dc3f0;
+  --primario-hover: #7fd4f5;
+  --sobre-color: #0b1b3a;             /* texto sobre rellenos primario y violeta */
+  --sobre-verde: #04130c;             /* texto sobre relleno verde */
+  --izq: #7b93ff;
+  --der: #22d3ee;
+  --brillo-verde: rgba(52, 224, 161, .42);
+  --foco: #7fd4f5;
+  --pantalla: #071328;                /* caja del texto traducido */
+  --sub-texto: #f4f6fb;
+  --sombra: inset 0 1px 0 rgba(255, 255, 255, .05), 0 1px 2px rgba(0, 0, 0, .35), 0 28px 52px -32px rgba(0, 0, 0, .9);
+  --sombra-sm: 0 1px 2px rgba(0, 0, 0, .4);
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --fondo: #f5f7fb;
+  --brillo-a: rgba(0, 102, 154, .07);
+  --brillo-b: rgba(255, 205, 0, .06);
+  --superficie: #ffffff;
+  --superficie-2: #eef2f9;
+  --superficie-3: #e1e8f3;
+  --borde: rgba(0, 32, 91, .12);
+  --borde-fuerte: rgba(0, 32, 91, .24);
+  --borde-control: #7c879d;
+  --linea: rgba(0, 32, 91, .10);
+  --texto: #00205b;
+  --suave: #3e4c6d;
+  --tenue: #586380;
+  --apagado: #c5cee0;
+  --azul: #00669a;
+  --azul-claro: #00669a;
+  --verde: #08703a;
+  --ambar: #7a5000;
+  --rojo: #b3261e;
+  --violeta: #5b3fd0;
+  --violeta-fill: #5b3fd0;
+  --primario: #00669a;
+  --primario-hover: #00557f;
+  --sobre-color: #ffffff;
+  --sobre-verde: #ffffff;
+  --izq: #3a5bdb;
+  --der: #0787a3;
+  --brillo-verde: rgba(8, 112, 58, .30);
+  --foco: #00669a;
+  --pantalla: #ffffff;
+  --sub-texto: #00205b;
+  --sombra: 0 1px 2px rgba(0, 32, 91, .06), 0 18px 36px -24px rgba(0, 32, 91, .28);
+  --sombra-sm: 0 1px 2px rgba(0, 32, 91, .09);
+  color-scheme: light;
+}
+
+:root {
+  /* Retícula de 8 pt: 4 · 8 · 12 · 16 · 24 · 32 */
+  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px;
+  --radio: 24px;                      /* tarjetas, hojas y visor */
+  --radio-md: 16px;                   /* tarjetas internas, campos */
+  --radio-sm: 10px;                   /* botones pequeños, chips cuadrados */
+  --toque: 44px;                      /* área táctil mínima */
+  --trans: background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease, transform .2s ease, opacity .2s ease;
+  --salida: cubic-bezier(.2, .8, .2, 1);
+  --sobre-video: #eef0f5;             /* texto sobre el video: igual en ambos temas */
+  --vidrio: rgba(8, 10, 16, .68);     /* píldoras translúcidas sobre el video */
+  --escala: 1;                        /* tamaño del texto principal (menú > Accesibilidad) */
+  --fuente-ui: "Figtree", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --fuente-display: "Bricolage Grotesque", "Figtree", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --fuente-mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+}

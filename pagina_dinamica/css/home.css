@@ -1,0 +1,58 @@
+/* Vista Home: banner TC-LSM, los dos botones principales (Traducir y Practicar) y el historial. */
+
+.vista-home { display: grid; overflow-y: auto; overscroll-behavior: contain; padding: var(--e2) 0 var(--e5); scrollbar-width: none; }
+.vista-home::-webkit-scrollbar { display: none; }
+.home-contenido { width: min(100%, 440px); margin: auto; display: flex; flex-direction: column; gap: var(--e5); }   /* auto: centra y, si no cabe, empieza arriba y se desplaza */
+
+/* La imagen trae el texto TC-LSM en azul marino: sobre el tema oscuro va en una placa clara para no perder contraste */
+.banner { margin: 0; display: grid; place-items: center; }
+.banner img { display: block; width: 100%; max-width: 420px; height: auto; }
+[data-theme="dark"] .banner { padding: var(--e3) var(--e4); border-radius: var(--radio); background: #ffffff; box-shadow: var(--sombra); }
+
+.home-acciones { display: flex; flex-direction: column; align-items: center; gap: var(--e4); }
+.btn-home {
+  display: flex; align-items: center; justify-content: center; gap: var(--e3); width: min(100%, 320px); min-height: 72px;
+  padding: 0 var(--e5); border: 2px solid var(--borde-control); border-radius: 999px;
+  font: 600 calc(20px * var(--escala))/1.2 var(--fuente-ui);
+}
+.btn-home .icono-img {
+  width: 32px; height: 32px; flex: none; background: currentColor;       /* el icono es un molde: toma el color del texto */
+  -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.icono-traducir { -webkit-mask-image: url("../img/icono-traducir.webp"); mask-image: url("../img/icono-traducir.webp"); }
+.icono-practicar { -webkit-mask-image: url("../img/icono-practicar.webp"); mask-image: url("../img/icono-practicar.webp"); }
+/* Primario: relleno de alto contraste (blanco sobre #00669a en claro; azul marino sobre turquesa en oscuro) */
+.btn-home-primario {
+  background: var(--primario); border-color: var(--primario); color: var(--sobre-color);
+  box-shadow: 0 14px 28px -16px color-mix(in srgb, var(--primario) 90%, transparent);
+}
+.btn-home-primario:hover:not(:disabled) { background: var(--primario-hover); border-color: var(--primario-hover); transform: translateY(-1px); }
+/* Secundario: limpio, con borde visible (3:1) en claro; superficie elevada en oscuro */
+.btn-home-secundario { background: var(--superficie); color: var(--texto); }
+.btn-home-secundario:hover:not(:disabled) { background: var(--superficie-2); border-color: var(--borde-control); }
+[data-theme="dark"] .btn-home-secundario { background: var(--superficie-2); box-shadow: var(--sombra); }
+[data-theme="dark"] .btn-home-secundario:hover:not(:disabled) { background: var(--superficie-3); }
+
+/* Historial: lo que se tradujo, guardado en este equipo (js/historial.js) */
+.historial { align-self: center; width: min(100%, 320px); }
+.historial-cabeza {
+  display: flex; align-items: center; justify-content: center; gap: var(--e2); width: 100%; min-height: var(--toque);
+  border: 0; background: transparent; color: var(--suave); font-size: calc(15px * var(--escala)); font-weight: 600;
+}
+.historial-cabeza svg { width: 20px; height: 20px; }
+.historial-cabeza .chevron { transition: transform .2s ease; }
+.historial-cabeza[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+.historial-cuerpo { margin-top: var(--e2); padding: var(--e2); border-radius: var(--radio-md); background: var(--superficie); border: 1px solid var(--borde); box-shadow: var(--sombra-sm); }
+.historial-lista { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow-y: auto; overscroll-behavior: contain; }
+.historial-item {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 48px; padding: 6px var(--e3); border: 0;
+  border-radius: var(--radio-sm); background: transparent; text-align: left; color: var(--texto);
+}
+.historial-item:hover:not(:disabled) { background: var(--superficie-2); border: 0; }
+.historial-texto { font-size: calc(14px * var(--escala)); font-weight: 600; overflow-wrap: anywhere; }
+.historial-fecha { font-size: 12px; color: var(--tenue); }
+.historial-vacio { margin: 0; padding: var(--e3); font-size: calc(13px * var(--escala)); color: var(--tenue); text-align: center; }
+.historial-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e2); padding: var(--e1) var(--e2) 0; font-size: 12px; color: var(--tenue); }
+.historial-pie button { min-height: var(--toque); padding: 0 var(--e3); border-color: transparent; background: transparent; color: var(--rojo); font-size: 13px; font-weight: 600; }
+.historial-pie button.confirmar { background: color-mix(in srgb, var(--rojo) 14%, transparent); border-color: color-mix(in srgb, var(--rojo) 42%, transparent); }

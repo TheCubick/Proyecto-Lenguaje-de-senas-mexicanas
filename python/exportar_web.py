@@ -5,7 +5,7 @@
   int16 x escala = valor, con error máximo escala/2 (~1e-4 sobre valores de hasta 9; el DTW cambia < 1e-3, lo que
   tolera paridad.mjs). 2.0 MB en vez de los 4.1 MB de float32; float16 (error 2e-3) rozaba esa tolerancia.
 - plantillas.json: etiqueta de cada plantilla (en el orden del .bin), las medidas, las escalas del int16 y `version`
-  (la hora de la exportación): el navegador pide `plantillas.bin?v=<version>` y static/sw.js lo guarda sin caducar.
+  (la hora de la exportación): el navegador pide `plantillas.bin?v=<version>` y pagina_dinamica/sw.js lo guarda sin caducar.
 - config.json: lo que server.py manda al conectar (ui_panel.config_web) sin las demostraciones (los videos no se
   publican).
 - hand_landmarker_lite.task: modelo ligero de manos para el móvil (web/motor/motor.js). Un .task es un zip sin

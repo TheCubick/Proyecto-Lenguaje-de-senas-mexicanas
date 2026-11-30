@@ -1,0 +1,73 @@
+/* Texto traducido (caja bajo el visor) y barra de acciones sobre el texto. */
+
+/* Caja del texto traducido: lo nuevo entra con un destello verde que se asienta; una frase confirmada se resalta con
+   un barrido. Escritorio: la capa no pinta nada (la caja va bajo el video); en el móvil es una fila entre visor y acciones */
+.capa-subs { display: contents; }
+.pantalla-subs {
+  margin-top: 14px; padding: 14px 28px; border-radius: var(--radio-md); background: var(--pantalla);
+  border: 1px solid var(--borde-fuerte); box-shadow: var(--sombra-sm);
+}
+.subtitulos {
+  min-height: 1.3em; max-height: 2.6em; overflow: hidden; text-align: center; color: var(--sub-texto);
+  font-family: var(--fuente-display); font-weight: 600; font-size: calc(clamp(24px, 3.5vh, 40px) * var(--escala));
+  line-height: 1.3; letter-spacing: -.015em;
+  white-space: pre-wrap; overflow-wrap: anywhere;   /* sin padding vertical: al bajar el scroll quedan justo las dos últimas líneas */
+}
+.subtitulos.vacio::before {
+  content: "El texto traducido aparece aquí"; display: block; color: var(--tenue);
+  font: 500 clamp(14px, 1.9vh, 18px)/2.3 var(--fuente-ui); letter-spacing: 0;
+}
+.cursor {
+  display: inline-block; width: 3px; height: 1em; margin-left: 4px; vertical-align: -.14em;
+  border-radius: 2px; background: var(--verde); box-shadow: 0 0 12px var(--brillo-verde);
+  animation: parpadeo 1.05s steps(1) infinite;
+}
+@keyframes parpadeo { 50% { opacity: 0; } }
+.nuevo { display: inline-block; animation: aparecer .55s var(--salida) both; }
+@keyframes aparecer {
+  0% { opacity: 0; transform: translateY(.35em) scale(.94); filter: blur(5px); color: var(--verde); text-shadow: 0 0 .7em var(--brillo-verde); }
+  55% { opacity: 1; transform: none; filter: blur(0); color: var(--verde); text-shadow: 0 0 .5em var(--brillo-verde); }
+  100% { opacity: 1; transform: none; filter: none; color: var(--sub-texto); text-shadow: none; }
+}
+.frase-confirmada {
+  border-radius: 8px; padding: 0 .2em; margin: 0 -.2em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background: linear-gradient(color-mix(in srgb, var(--verde) 34%, transparent), color-mix(in srgb, var(--verde) 34%, transparent)) no-repeat left / 0% 100%;
+  animation: confirmada 2s var(--salida) both;
+}
+@keyframes confirmada {
+  0% { background-size: 0% 100%; background-position: left; color: var(--verde); }
+  22%, 68% { background-size: 100% 100%; background-position: left; color: var(--verde); }
+  100% { background-size: 0% 100%; background-position: right; color: var(--sub-texto); }
+}
+/* «Candidato…» del reconocedor de frases: solo con el Diagnóstico activo (js/subtitulos.js) */
+.gesto-diag {
+  margin-top: 8px; padding: 0 16px; text-align: center; font: 500 11.5px/1.4 var(--fuente-mono);
+  color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gesto-diag[data-tono="ok"] { color: var(--verde); }
+.gesto-diag[data-tono="no"] { color: var(--ambar); }
+.gesto-diag[data-tono="grabando"] { color: var(--azul-claro); }
+
+/* Barra de acciones: una pastilla bajo el video; cada botón lleva icono + etiqueta y el tinte de su acción */
+.acciones {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; padding: 6px; min-width: 0;
+  border-radius: 18px; background: var(--superficie); border: 1px solid var(--borde); box-shadow: var(--sombra-sm);
+}
+.acciones button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--toque); padding: 0 15px;
+  font-size: 13px; font-weight: 600; border-radius: 12px;
+}
+.acciones .btn-tono, .acciones .btn-tono:hover:not(:disabled) { color: var(--c); }
+.acciones button svg { width: 17px; height: 17px; flex: none; }
+.acciones button.activo, .acciones button.activo:hover:not(:disabled) {
+  color: var(--verde); background: color-mix(in srgb, var(--verde) 14%, var(--superficie-2)); border-color: color-mix(in srgb, var(--verde) 46%, transparent);
+}
+.acciones .accion-guardar, .acciones .accion-guardar:hover:not(:disabled) {
+  color: var(--sobre-color); background: var(--primario); border-color: var(--primario);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 6px 16px -8px color-mix(in srgb, var(--primario) 85%, transparent);
+}
+.acciones .accion-guardar:disabled { color: var(--tenue); background: var(--superficie-2); border-color: var(--borde); box-shadow: none; }
+.separador { width: 1px; height: 24px; background: var(--borde-fuerte); margin: 0 4px; }
+/* «Guardar» solo existe en Práctica > Frases (ahí guarda tu último movimiento como muestra) */
+.acciones .accion-guardar { display: none; }
+.app:has(#practica:not([hidden]) #selector-gestos:not([hidden])) .acciones .accion-guardar { display: inline-flex; }

@@ -125,7 +125,7 @@ Las señas se definieron a partir de la **lámina oficial "Abecedario en Lengua 
        └───────────────┬──────────────────┘
                        │ ws://127.0.0.1:5000/ws
        ┌───────────────▼──────────────────────────────────────────────────────┐
-       │ NAVEGADOR (static/): <img> con el video + <canvas> con el esqueleto, │
+       │ NAVEGADOR (pagina_dinamica/): <img> con el video + <canvas> con el  │
        │ anillo hold-to-type, manos, rostro, subtítulos, guía,                │
        │ tema claro/oscuro y Modo Práctica                                    │
        └──────────────────────────────────────────────────────────────────────┘
@@ -411,7 +411,7 @@ Tras un gesto de cabeza hay un enfriamiento de 1.2 s y las cejas se ignoran 0.8 
 |---|---|---|
 | **Motor** (hilos de cámara y de proceso) | `camara.py`, `main.py` → `classifier_hands`, `classifier_face`, `traductor`, `voice_engine`, `ui_panel` | Leer la cámara, reconocer manos y rostro, escribir el texto, hablar y serializar el estado con las coordenadas de las manos |
 | **Servidor** | `server.py` (FastAPI + uvicorn) | Abrir y cerrar la cámara, servir los archivos estáticos, transmitir el **estado** por WebSocket (`/ws`) y el **video** por MJPEG (`/video_feed`), y recibir las acciones |
-| **Cliente** | `static/index.html`, `estilos.css`, `app.js` | Mostrar el video, dibujar el esqueleto encima, presentar el estado, ofrecer controles, tema visual y Modo Práctica |
+| **Cliente** | `pagina_dinamica/index.html`, `css/` (11 hojas) y `js/` (26 módulos ES) | Aplicación web dinámica de tres vistas (Home, Traducir, Práctica): mostrar el video, dibujar el esqueleto encima, presentar el estado, ofrecer controles, tema visual, accesibilidad y Modo Práctica |
 
 **Dos canales separados:**
 - **Estado** por WebSocket: JSON de unos 0.5 KB por fotograma sin manos y 1.6 KB con dos manos.
@@ -529,13 +529,13 @@ Lo que falta medir:
 
 ### 2.6 Frontend web
 
-**Implementado.** Son tres archivos estáticos, sin frameworks ni paso de compilación. Las únicas dependencias externas son las fuentes *Inter* y *JetBrains Mono* de Google Fonts; sin conexión a internet se usa la fuente del sistema (*Segoe UI*).
+**Implementado.** Es una aplicación web dinámica (no una página estática) de tres vistas tipo app móvil: *Home*, *Traducir* y *Práctica*. Sin frameworks ni paso de compilación: `index.html`, 11 hojas de estilo y 26 módulos ES nativos, ninguno de más de unas 350 líneas (la decisión de stack está en `CLAUDE.md`). Las únicas dependencias externas son las fuentes *Figtree*, *Bricolage Grotesque* y *JetBrains Mono* de Google Fonts; sin conexión a internet se usa la fuente del sistema (*Segoe UI*).
 
 | Archivo | Contenido |
 |---|---|
-| `index.html` | Estructura semántica: encabezado, tarjeta de cámara con subtítulos, panel lateral con pestañas *Traducir* / *Práctica*, tarjetas de manos y rostro, guía lateral del alfabeto |
-| `estilos.css` | Variables de diseño por tema, maquetación con CSS Grid y *container queries*, animaciones y diseño adaptable |
-| `app.js` | Conexión y reconexión del WebSocket, video MJPEG, dibujo del esqueleto, medición de latencia, actualización del DOM, tema, teclado y Modo Práctica |
+| `index.html` | Estructura semántica: barra superior (volver, título, estado del motor y menú con tema, guía, accesibilidad y ajustes), vista *Home* (banner, *Traducir*, *Practicar*, historial) y vista de cámara (visor con el texto traducido, barra de acciones, panel con pestañas *Traducir* / *Práctica* / *Guía*, tarjetas de manos y rostro), guía del alfabeto |
+| `css/` | `tokens.css` (color claro y oscuro con contraste AA, retícula de 8 pt), `base`, `componentes`, `home`, `camara`, `texto`, `panel`, `manos_rostro`, `practica`, `guia` y `adaptable` (laptop, tablet y móvil), con CSS Grid, *container queries* y animaciones |
+| `js/` | `main_ui.js` orquesta los demás: `conexion` (WebSocket o motor del navegador), `camara_ui` (video MJPEG, frontal / trasera, pausa), `esqueleto`, `bucle` (dibujo y latencia), `estado_ui` (actualización del DOM), `navegacion`, `tema_accesibilidad`, `menu`, `historial`, `teclado` y el Modo Práctica (`practica`, `practica_ref`, `practica_eval`) |
 
 #### 2.6.1 Video y esqueleto
 
@@ -652,7 +652,7 @@ Los botones, tarjetas, colores y estados usan `transition: all 0.3s ease`. Las e
 | **Tarjeta de referencia** | Espacio reservado para la imagen de la seña (aún sin imágenes), letra, tipo (*Estática* o *Con movimiento*), descripción y movimiento o tiempo de retención |
 | **Marcador** | Aciertos y racha de la sesión, y mejor racha (guardada en el navegador) |
 
-**Validación** (`evaluarPractica` en `app.js`, sobre cada mensaje `estado`):
+**Validación** (`evaluarPractica` en `js/practica_eval.js`, sobre cada mensaje `estado`):
 
 - **Acierto:** una mano **pasa a `registrada`** con la seña objetivo. Se detecta el flanco (de otro estado a `registrada`), así que sostener la seña no cuenta varias veces; para repetirla hay que deshacerla y volver a hacerla, igual que en el traductor.
 - **Fallo:** se registra **otra letra**. La racha vuelve a cero y la tarjeta se sacude. `ESPACIO` y `BORRAR` no cuentan como fallo, porque la mano abierta es una postura de reposo frecuente.
@@ -1114,7 +1114,7 @@ En la arquitectura web el motor no dibuja ni codifica imágenes: solo procesa y 
 | Reproducción completa de las 9 sesiones con el `Traductor` real | resultados de las secciones 8.2-8.8 |
 | Servidor web en vivo con la cámara real, un cliente WebSocket y un cliente de `/video_feed` a la vez | 243 estados en 8 s sin saltos; 227 JPEG válidos a 30.1 FPS; 0 fotogramas descartados; cierre limpio con `SALIR` en 0.51 s con el video abierto |
 | Coordenadas con dos manos sintéticas por `Traductor.paso` → `estado_web` | 21 puntos por mano en la posición esperada; estela de 20 puntos con la mano en movimiento; 1.57 KB por estado |
-| Revisión estática | `pyflakes` sin avisos en todos los módulos y `node --check` sin errores en `app.js` |
+| Revisión estática | `pyflakes` sin avisos en todos los módulos, `node --check` sin errores en todos los `.js` de `pagina_dinamica/` y `web/`, y `interfaz_estatica.mjs` / `interfaz.mjs` sin fallas |
 
 > La interfaz web (tema, Modo Práctica, animaciones) se revisa manualmente en el navegador; todavía no tiene pruebas automáticas de interfaz.
 
@@ -1204,10 +1204,12 @@ Proyecto/
 │   ├── video_extractor.py   # Herramienta: cortes de video -> dataset de 30 fotogramas
 │   ├── auto_etiquetador.py  # Herramienta: cortes propuestos a partir de la voz (Whisper)
 │   └── data_augmentation.py # Herramienta: variantes sintéticas para entrenar
-├── static/                  # Interfaz web (la sirve python/server.py)
-│   ├── index.html           # Estructura de la interfaz
-│   ├── estilos.css          # Temas, maquetación y animaciones
-│   └── app.js               # Cliente WebSocket, video MJPEG, esqueleto, tema y Modo Práctica
+├── pagina_dinamica/         # Aplicación web dinámica (la sirve python/server.py; ningún archivo pasa de ~350 líneas)
+│   ├── index.html           # Estructura: barra superior con menú, vista Home y vista de cámara (Traducir y Práctica)
+│   ├── css/                 # tokens, base, componentes, home, camara, texto, panel, manos_rostro, practica, guia, adaptable
+│   ├── js/                  # 26 módulos ES: main_ui (orquestador), conexion, camara_ui, esqueleto, estado_ui, navegacion, practica*, ...
+│   ├── img/                 # Banner TC-LSM e iconos (WebP optimizados)
+│   └── sw.js, manifest.json # PWA
 ├── datos/
 │   ├── dataset_config.json  # Cortes de los videos (versionado)
 │   ├── videos/              # Videos de entrada; los terminados pasan a videos/listo/ (ignorado por Git)
@@ -1241,9 +1243,9 @@ Dependencias: `voice_engine` ← `classifier_hands` ← `classifier_face` ← `t
 | **`main.py`** | `capturar(cam, publicar, comandos, detener)`: fotograma más reciente, acciones de la cola, voz, hardware, tiempos y estado |
 | **`camara.py`** | `CamaraReciente` (`leer` con `consumir`, `cerrar`, `descartados`), `a_jpeg`, `VIDEO_CALIDAD`, `VIDEO_ANCHO_MAX` |
 | **`server.py`** | `Difusor`, `ciclo_de_vida` (lifespan: abre la cámara y lanza el proceso), `inicio` (`/`), `video_feed` y `_fotogramas_mjpeg` (`/video_feed`), `transmitir` (`/ws`), `_recibir`, `_cerrando`, `main` |
-| **`static/app.js`** | `conectar`, `iniciarVideo`, `revisarVideo`, `soloEsqueleto`, `detenerVideo`, `dibujarEsqueleto`, `cuadro` (bucle de dibujo y latencia), `configurar`, `mostrarEstado`, `fase`, `aplicarTema`, `cambiarVista`, `evaluarPractica`, `acierto`, `fallo`, `celebrar`, `lanzarConfeti` |
+| **`pagina_dinamica/js/`** | `conexion.conectar`, `camara_ui` (`iniciarVideo`, `revisarVideo`, `detenerVideo`, `mostrarPausa`), `esqueleto.dibujarEsqueleto`, `bucle.cuadro` (bucle de dibujo y latencia), `configuracion.configurar`, `estado_ui.mostrarEstado`, `tema_accesibilidad.aplicarTema`, `navegacion.cambiarVista`, `practica_eval` (`evaluarPractica`, `acierto`, `fallo`, `celebrar`, `lanzarConfeti`), `historial`, `menu` |
 
-La división en módulos movió el código sin cambiarlo: 235 de las 236 definiciones son idénticas en su árbol de sintaxis (la otra solo cambia cómo se escribe la misma constante), y con 6 000 fotogramas sintéticos de dos manos y rostro la versión dividida produjo exactamente las mismas salidas que el `main.py` anterior. La migración a la web después reemplazó las ventanas de OpenCV de `ui_panel.py` por la interfaz de `static/`; el reconocimiento (`classifier_*`, `traductor`) no cambió.
+La división en módulos movió el código sin cambiarlo: 235 de las 236 definiciones son idénticas en su árbol de sintaxis (la otra solo cambia cómo se escribe la misma constante), y con 6 000 fotogramas sintéticos de dos manos y rostro la versión dividida produjo exactamente las mismas salidas que el `main.py` anterior. La migración a la web después reemplazó las ventanas de OpenCV de `ui_panel.py` por la interfaz de `pagina_dinamica/`; el reconocimiento (`classifier_*`, `traductor`) no cambió.
 
 ### 11.3 Referencias
 

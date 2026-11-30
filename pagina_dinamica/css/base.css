@@ -1,0 +1,111 @@
+/* Base: reinicio, fondo, botones genéricos, cascarón de la app (barra superior + vista) y accesibilidad. */
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { margin: 0; height: 100%; }
+body {
+  background:
+    radial-gradient(1000px 640px at -5% -12%, var(--brillo-a), transparent 62%),
+    radial-gradient(900px 600px at 108% 112%, var(--brillo-b), transparent 60%),
+    var(--fondo);
+  background-attachment: fixed;
+  color: var(--texto);
+  font-family: var(--fuente-ui);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+  transition: background-color .3s ease, color .3s ease;
+}
+::selection { background: color-mix(in srgb, var(--azul) 38%, transparent); }
+
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+button, input { font: inherit; color: inherit; }
+/* Tacto de app nativa: sin selección de texto ni destello gris al tocar, y una pulsación suave (scale .96) */
+button, .pestanas, .acciones, .segmentado, .tira, .guia-lista li, .menu {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+button {
+  cursor: pointer; background: var(--superficie-2); border: 1px solid var(--borde); border-radius: var(--radio-sm);
+  transition: var(--trans); touch-action: manipulation;
+}
+/* :where() deja la especificidad en cero: cada componente define su propio hover sin pelear con esta regla */
+:where(button:not(:disabled)):hover { background: var(--superficie-3); border-color: var(--borde-fuerte); }
+:where(button:not(:disabled)):active, button.presionado { transform: scale(.96); }
+:where(button, input, [role="button"], [role="switch"]):focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+button:disabled { opacity: .5; cursor: default; }
+/* Solo para el lector de pantalla (rótulos del marcador de Práctica) */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Jerarquía de botones: primario (relleno) y de tono (tinte del color de su acción). --c es el color del botón */
+.btn {
+  --c: var(--suave);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 14px;
+  border-radius: var(--radio-sm); font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn-primario {
+  background: var(--primario); border-color: var(--primario); color: var(--sobre-color);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 6px 16px -8px color-mix(in srgb, var(--primario) 85%, transparent);
+}
+.btn-primario:hover:not(:disabled) {
+  background: var(--primario-hover); border-color: var(--primario-hover); transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), 0 10px 22px -8px color-mix(in srgb, var(--primario) 90%, transparent);
+}
+.btn-primario:active:not(:disabled) { transform: scale(.96); }
+.btn-primario svg { fill: currentColor; stroke: none; }
+.btn-tono {
+  color: var(--c); background: color-mix(in srgb, var(--c) 12%, var(--superficie-2));
+  border-color: color-mix(in srgb, var(--c) 32%, transparent);
+}
+.btn-tono:hover:not(:disabled) { background: color-mix(in srgb, var(--c) 22%, var(--superficie-2)); border-color: color-mix(in srgb, var(--c) 55%, transparent); }
+[data-tono="azul"] { --c: var(--azul-claro); }
+[data-tono="ambar"] { --c: var(--ambar); }
+[data-tono="rojo"] { --c: var(--rojo); }
+[data-tono="verde"] { --c: var(--verde); }
+[data-tono="violeta"] { --c: var(--violeta); }
+[data-tono="neutro"] { --c: var(--suave); }
+.btn-grande { height: 46px; padding: 0 24px; font-size: 14.5px; border-radius: var(--radio-md); }
+
+/* Cascarón: barra superior + una vista (Home o la de cámara). El alto lo reparte la rejilla; cada vista se desplaza por dentro */
+.app {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: max(16px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+           max(20px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  max-width: 1680px;
+  margin: 0 auto;
+}
+.vista { min-height: 0; }
+
+.tarjeta {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, 0) 42%), var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  transition: var(--trans);
+}
+.rotulo { font-size: 12px; font-weight: 600; color: var(--tenue); }
+
+h1, h2, .ref-texto strong { text-wrap: balance; }
+/* Enlace para saltar la barra superior: solo se ve al enfocarlo con el teclado */
+.saltar {
+  position: fixed; top: 8px; left: 8px; z-index: 50; padding: 10px 16px; border-radius: var(--radio-sm); font-weight: 700;
+  background: var(--primario); color: var(--sobre-color); text-decoration: none; transform: translateY(-200%);
+}
+.saltar:focus { transform: none; }
+.vista:focus { outline: none; }                     /* el foco programático de la vista es solo el punto de partida de la lectura */
+
+/* Menos movimiento: la preferencia del sistema o el interruptor del menú (Accesibilidad) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+[data-movimiento="reducido"] *, [data-movimiento="reducido"] *::before, [data-movimiento="reducido"] *::after {
+  animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important;
+}

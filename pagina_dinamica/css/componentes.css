@@ -1,0 +1,127 @@
+/* Componentes compartidos: barra superior, estado del motor, botones de icono, menú, interruptores y control segmentado. */
+
+/* ================= Barra superior: [← volver] título … estado del motor [☰ menú] ================= */
+.barra-sup { display: flex; align-items: center; gap: var(--e2); min-width: 0; min-height: 56px; }
+.titulo-vista {
+  flex: 1; min-width: 0; margin: 0; font: 700 22px/1.2 var(--fuente-display); letter-spacing: -.02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.boton-icono {
+  width: var(--toque); height: var(--toque); flex: none; display: grid; place-items: center; padding: 0; border-radius: 50%;
+  background: transparent; border-color: transparent; color: var(--texto);
+}
+.boton-icono:hover:not(:disabled) { background: var(--superficie-2); border-color: var(--borde); }
+.boton-icono svg { width: 24px; height: 24px; }
+.boton-volver { margin-left: -10px; }      /* el trazo de la flecha queda alineado con el margen de la pantalla */
+.boton-menu { margin-right: -10px; }
+
+/* Estado del motor en una sola pastilla: En vivo | FPS · latencia (el rojo queda para los errores) */
+.estado-sis {
+  display: flex; align-items: center; height: 36px; padding: 0 14px 0 12px; border-radius: 999px; white-space: nowrap;
+  background: var(--superficie); border: 1px solid var(--borde); box-shadow: var(--sombra-sm);
+}
+.estado-sis .fps { margin-left: 11px; padding-left: 11px; border-left: 1px solid var(--borde-fuerte); }
+.en-vivo { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--suave); white-space: nowrap; transition: var(--trans); }
+.en-vivo i { width: 8px; height: 8px; border-radius: 50%; background: var(--tenue); }
+.en-vivo[data-conexion="vivo"] { color: var(--texto); }
+.en-vivo[data-conexion="vivo"] i { background: var(--verde); animation: latido 1.8s infinite; }
+.en-vivo[data-conexion="error"] i { background: var(--rojo); }
+.en-vivo[data-conexion="conectando"] i { background: var(--ambar); }
+@keyframes latido {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--verde) 55%, transparent); }
+  70% { box-shadow: 0 0 0 7px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.app[data-pantalla="home"] .estado-sis { display: none; }          /* en Home no hay cámara que reportar */
+.fps { font-size: 12.5px; color: var(--tenue); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fps b { color: var(--suave); font-weight: 600; }
+
+/* ================= Menú desplegable (tema, guía, accesibilidad y ajustes) ================= */
+.menu-contenedor { position: relative; flex: none; }
+.menu-fondo { position: fixed; inset: 0; z-index: 29; background: rgba(2, 8, 22, .5); }
+.menu {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; width: min(340px, calc(100vw - 32px));
+  max-height: calc(100dvh - 92px); overflow-y: auto; overscroll-behavior: contain; padding: var(--e2);
+  border-radius: var(--radio); background: var(--superficie); border: 1px solid var(--borde-fuerte);
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .55); animation: menu-entra .18s var(--salida);
+}
+@keyframes menu-entra { from { opacity: 0; transform: translateY(-6px); } }
+.menu-grupo { display: flex; flex-direction: column; padding: var(--e1) 0; }
+.menu-grupo + .menu-grupo { border-top: 1px solid var(--borde); }
+.menu-titulo { margin: 0; padding: var(--e2) var(--e3) var(--e1); font: 700 12px/1.2 var(--fuente-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--tenue); }
+.menu-fila {
+  display: flex; align-items: center; gap: var(--e3); width: 100%; min-height: 48px; padding: 6px var(--e3);
+  border: 0; border-radius: var(--radio-md); background: transparent; color: var(--texto);
+  font-size: calc(15px * var(--escala)); font-weight: 600; text-align: left;
+}
+div.menu-fila { justify-content: space-between; }
+button.menu-fila:hover:not(:disabled) { background: var(--superficie-2); border: 0; }
+.menu-fila > svg { width: 22px; height: 22px; flex: none; color: var(--suave); }
+.menu-texto { flex: 1; min-width: 0; }
+.menu-fila .chevron { width: 18px; height: 18px; color: var(--tenue); }
+.menu .segmentado { display: flex; flex: 1; }
+.menu .segmentado button { flex: 1; height: var(--toque); padding: 0 6px; font-size: 13px; }
+.menu-fila:has(.segmentado) { padding-top: 2px; padding-bottom: 6px; }
+
+/* Interruptor dibujado dentro de una fila: lo mueve aria-checked / aria-pressed del botón que lo contiene */
+.conmutador {
+  position: relative; flex: none; width: 46px; height: 28px; border-radius: 999px;
+  background: var(--superficie-3); border: 1px solid var(--borde-control); transition: var(--trans);
+}
+.conmutador i {
+  position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--tenue);
+  transition: transform .25s var(--salida), background-color .25s ease;
+}
+[aria-checked="true"] > .conmutador, [aria-pressed="true"] > .conmutador {
+  background: color-mix(in srgb, var(--verde) 22%, transparent); border-color: color-mix(in srgb, var(--verde) 60%, transparent);
+}
+[aria-checked="true"] > .conmutador i, [aria-pressed="true"] > .conmutador i { transform: translateX(18px); background: var(--verde); }
+
+/* Tema: el icono de la fila es el del tema actual */
+[data-theme="dark"] #btn-tema .sol, [data-theme="light"] #btn-tema .luna { display: none; }
+/* Voz: verde = activa, apagada tachada, ámbar = iniciando */
+.interruptor-voz .voz-off, .interruptor-voz[aria-pressed="false"] .voz-on { display: none; }
+.interruptor-voz[aria-pressed="false"] .voz-off { display: block; }
+.interruptor-voz[data-voz="lista"] > svg { color: var(--verde); }
+.interruptor-voz[data-voz="iniciando"] > svg { color: var(--ambar); }
+.interruptor-voz.sube { animation: sube .5s ease; }
+/* Cámara: Pausar (ámbar) / Iniciar (verde) */
+.btn-motor > svg { fill: currentColor; stroke: none; width: 18px; height: 18px; margin: 0 2px; color: var(--ambar); }
+.btn-motor .icono-iniciar, .btn-motor[data-motor="pausado"] .icono-pausa { display: none; }
+.btn-motor[data-motor="pausado"] .icono-iniciar { display: block; }
+.btn-motor[data-motor="pausado"], .btn-motor[data-motor="pausado"] > svg { color: var(--verde); }
+/* Apagar (solo con server.py): confirma con un segundo toque */
+.boton-detener:hover:not(:disabled), .boton-detener.confirmar, .boton-detener:hover:not(:disabled) > svg, .boton-detener.confirmar > svg { color: var(--rojo); }
+.boton-detener.confirmar { background: color-mix(in srgb, var(--rojo) 14%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rojo) 16%, transparent); }
+
+/* Interruptores del motor del navegador (rostro y modo rendimiento) */
+.interruptor {
+  position: relative; flex: none; margin-left: auto; width: 46px; height: 28px; padding: 0; border-radius: 999px;
+  background: var(--superficie-3); border-color: var(--borde-control);
+}
+.interruptor::before { content: ""; position: absolute; inset: -9px -4px; }   /* área táctil de 44 px sin agrandar el dibujo */
+.interruptor span {
+  position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--tenue);
+  transition: transform .25s var(--salida), background-color .25s ease;
+}
+.interruptor[aria-checked="true"] { background: color-mix(in srgb, var(--verde) 20%, transparent); border-color: color-mix(in srgb, var(--verde) 50%, transparent); }
+.interruptor[aria-checked="true"] span { transform: translateX(18px); background: var(--verde); }
+.interruptor:hover:not(:disabled) { border-color: var(--suave); }
+
+/* Control segmentado: velocidad, modo de Práctica y tamaño del texto */
+.segmentado { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--superficie-2); border: 1px solid var(--borde); }
+.segmentado button { height: 32px; padding: 0 13px; border: 0; border-radius: 9px; background: transparent; font-size: 13px; font-weight: 600; color: var(--tenue); }
+.segmentado button:hover:not(:disabled) { background: transparent; color: var(--texto); }
+.segmentado button[aria-selected="true"], .segmentado button[aria-checked="true"] {
+  background: var(--superficie); color: var(--texto); box-shadow: 0 1px 4px rgba(0, 0, 0, .2);
+}
+.segmentado [data-color="azul"] { --c: var(--azul-claro); }
+.segmentado [data-color="violeta"] { --c: var(--violeta); }
+.segmentado [data-color="verde"] { --c: var(--verde); }
+.segmentado [data-color="ambar"] { --c: var(--ambar); }
+.segmentado button[data-color][aria-selected="true"], .segmentado button[data-color][aria-checked="true"],
+.segmentado button[data-color][aria-selected="true"]:hover, .segmentado button[data-color][aria-checked="true"]:hover {
+  color: var(--c); background: color-mix(in srgb, var(--c) 16%, var(--superficie));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 42%, transparent);
+}
+@keyframes sube { 40% { transform: translateY(-4px) scale(1.25); color: var(--verde); } }

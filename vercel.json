@@ -1,12 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/", "destination": "/static/index.html" },
-    { "source": "/sw.js", "destination": "/static/sw.js" }
+    { "source": "/", "destination": "/pagina_dinamica/index.html" },
+    { "source": "/sw.js", "destination": "/pagina_dinamica/sw.js" }
   ],
   "headers": [
     {
-      "source": "/(static|web/motor)/(.*)",
+      "source": "/(pagina_dinamica|web/motor)/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
     },
     {

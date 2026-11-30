@@ -35,3 +35,7 @@ web/pruebas/fixtures/
 *.mkv
 # Variables locales de Vercel (vercel env pull)
 .env*
+
+#carpetas de img, logos, paleta de colores
+img/
+colors.txt

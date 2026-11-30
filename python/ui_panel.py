@@ -1,4 +1,4 @@
-"""Capa de presentación de la interfaz web: qué se muestra de cada mano y el estado JSON que consume static/app.js
+"""Capa de presentación de la interfaz web: qué se muestra de cada mano y el estado JSON que consume pagina_dinamica/js/
 (seña, progreso, coordenadas de las manos, estela del trazo, rostro). Python no dibuja nada: el navegador muestra
 su propio video de la cámara y dibuja el esqueleto encima con estas coordenadas."""
 import json

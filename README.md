@@ -48,7 +48,7 @@ Funciona de dos maneras con la misma interfaz:
 |  | **DTW (Dynamic Time Warping)** | Compara un movimiento completo contra las muestras del dataset para reconocer frases |
 | <img src="https://cdn.simpleicons.org/fastapi" alt="FastAPI" title="FastAPI" width="28" height="28"> | **FastAPI + uvicorn + WebSocket** | Servidor local: sirve la interfaz y manda el estado por fotograma como JSON; el video sale por MJPEG |
 |  | **SAPI de Windows (pywin32) / pyttsx3** | Voz en español en un hilo propio, sin congelar la cámara |
-| <img src="https://cdn.simpleicons.org/html5" alt="HTML5" title="HTML5" width="28" height="28"> <img src="https://cdn.simpleicons.org/css" alt="CSS" title="CSS" width="28" height="28"> <img src="https://cdn.simpleicons.org/javascript" alt="JavaScript" title="JavaScript" width="28" height="28"> | **HTML, CSS y JavaScript** | Interfaz sin dependencias: esqueleto de las manos en `<canvas>`, temas, Modo Práctica |
+| <img src="https://cdn.simpleicons.org/html5" alt="HTML5" title="HTML5" width="28" height="28"> <img src="https://cdn.simpleicons.org/css" alt="CSS" title="CSS" width="28" height="28"> <img src="https://cdn.simpleicons.org/javascript" alt="JavaScript" title="JavaScript" width="28" height="28"> | **HTML, CSS y JavaScript** | Aplicación web dinámica sin dependencias ni compilación (módulos ES nativos): tres vistas tipo app (Home, Traducir, Práctica), esqueleto de las manos en `<canvas>` en tiempo real, temas, menú de accesibilidad, Modo Práctica con estado y WebSocket |
 | <img src="https://cdn.simpleicons.org/pwa" alt="PWA" title="PWA" width="28" height="28"> | **PWA (manifest, metas móviles y Service Worker)** | La interfaz se instala como app, se adapta a celular (App Shell de pantalla completa) y guarda modelos y plantillas para arrancar rápido la segunda vez |
 | <img src="https://cdn.simpleicons.org/mediapipe" alt="MediaPipe" title="MediaPipe" width="28" height="28"> <img src="https://cdn.simpleicons.org/webassembly" alt="WebAssembly" title="WebAssembly" width="28" height="28"> | **MediaPipe Tasks JS + `getUserMedia`** | El mismo reconocimiento dentro del navegador, sin Python |
 |  | **Web Speech API** | Voz en la versión del navegador |
@@ -95,12 +95,12 @@ Calibrado y probado con **nueve sesiones guiadas** grabadas con la cámara real,
 ```
 Proyecto/
 ├── python/        # Motor de reconocimiento, servidor FastAPI y herramientas del dataset
-├── static/        # Interfaz web (HTML, CSS, JS) y archivos de la PWA; es la misma para los dos motores
-├── web/           # Motor portado a JavaScript (web/motor), plantillas (web/datos) y pruebas de paridad
+├── pagina_dinamica/ # Aplicación web dinámica: HTML, CSS modular (css/), módulos JS (js/) y PWA; la misma para los dos motores
+├── web/           # Motor portado a JavaScript (web/motor), plantillas (web/datos) y pruebas (paridad, humo e interfaz)
 ├── datos/         # Cortes de los videos (dataset_config.json); videos y dataset no se suben
 ├── docs/          # Documentación técnica, del dataset y de pruebas en Android
 ├── requirements.txt # Dependencias de Python (versiones exactas)
-├── vercel.json    # Publicación en Vercel (solo static/ y web/)
+├── vercel.json    # Publicación en Vercel (solo pagina_dinamica/ y web/)
 └── CLAUDE.md      # Mapa compacto del código para el asistente de programación
 ```
 

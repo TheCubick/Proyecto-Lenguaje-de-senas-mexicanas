@@ -20,7 +20,7 @@ El script, en orden: busca `adb`, comprueba que haya un equipo autorizado (`adb 
 
 Para ver la consola: en `chrome://inspect/#devices` pulsa **Inspect** bajo la pestaña del celular y abre la pestaña **Console**. Con `?perf=1` sale cada 5 s una línea `[perf]` con FPS y mediana/p95 de manos, rostro y total. Con **D** (o el botón Diagnóstico) la segunda línea del panel dice qué corre: modelo, delegado, manos, entrada, cámara.
 
-Paso a mano, si no quieres el script: `adb devices` (debe decir `device`), `adb reverse tcp:8000 tcp:8000`, `python web\pruebas\servir.py 8000` y en el celular `http://localhost:8000/static/index.html?motor=navegador&perf=1`.
+Paso a mano, si no quieres el script: `adb devices` (debe decir `device`), `adb reverse tcp:8000 tcp:8000`, `python web\pruebas\servir.py 8000` y en el celular `http://localhost:8000/pagina_dinamica/index.html?motor=navegador&perf=1` (con `&vista=traducir` entra directo a la cámara, sin pasar por Home).
 
 ## Parámetros de la URL
 

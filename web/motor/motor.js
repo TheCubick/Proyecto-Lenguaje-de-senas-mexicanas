@@ -1,5 +1,5 @@
 // Motor en el navegador: hace lo que en local hacen server.py + main.capturar, sin servidor (para Vercel o cualquier
-// hosting estático). Se presenta a static/app.js como si fuera el WebSocket /ws: misma interfaz (readyState, send,
+// hosting estático). Se presenta a pagina_dinamica/js/ como si fuera el WebSocket /ws: misma interfaz (readyState, send,
 // onopen, onmessage, onclose) y mismos mensajes ("config", "estado" por fotograma, "pausa", "error").
 // Cámara: getUserMedia (aquí no hay Python que la ocupe). Manos y rostro: MediaPipe Tasks (WASM + GPU), la misma
 // versión 0.10.18 con la que se extrajo el dataset. El fotograma se espeja ANTES de MediaPipe, como en Python.
@@ -133,7 +133,7 @@ function registrarEnConsola(r) {                           // como la línea [ge
 
 export class MotorLocal {
   constructor() {
-    this.readyState = 1;          // WebSocket.OPEN: app.js puede mandar acciones desde ya (se guardan hasta cargar)
+    this.readyState = 1;          // WebSocket.OPEN: la interfaz puede mandar acciones desde ya (se guardan hasta cargar)
     this.onopen = this.onmessage = this.onclose = null;
     this.listo = false;
     this.cargando = false;
@@ -161,7 +161,7 @@ export class MotorLocal {
     this.paso = "creado";                                   // el último cambio de estado registrado en la consola
     this.tCuadro = null;                                    // hora del cuadro anterior (vigilante de bloqueos)
     globalThis.document?.addEventListener?.("visibilitychange", () => { this.tCuadro = null; });   // oculta: no es bloqueo
-    setTimeout(() => this.preparar(), 0);                   // primero app.js engancha onopen / onmessage
+    setTimeout(() => this.preparar(), 0);                   // primero la interfaz (js/conexion.js) engancha onopen / onmessage
   }
 
   emitir(mensaje) { this.onmessage?.({ data: JSON.stringify(mensaje) }); }
@@ -173,7 +173,7 @@ export class MotorLocal {
       this.emitir({ tipo: "cargando", mensaje: "Cargando el reconocedor en tu navegador (la primera vez descarga unos 25 MB)…" });
       const [config, [meta, binario], vision, poses] = await Promise.all([
         fetch(new URL("config.json", DATOS)).then((r) => r.json()),
-        // el .bin se pide con ?v=<versión de la exportación>: static/sw.js lo guarda sin caducar y se renueva solo
+        // el .bin se pide con ?v=<versión de la exportación>: pagina_dinamica/sw.js lo guarda sin caducar y se renueva solo
         fetch(new URL("plantillas.json", DATOS)).then((r) => r.json()).then(async (m) => {
           const url = new URL("plantillas.bin", DATOS);
           if (m.version) url.searchParams.set("v", m.version);

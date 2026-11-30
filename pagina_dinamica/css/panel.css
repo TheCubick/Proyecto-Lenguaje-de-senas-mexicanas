@@ -1,0 +1,112 @@
+/* Panel de la vista de cámara: pestañas Traducir / Práctica / Guía, seña actual con el anillo del hold-to-type,
+   cómo se hace y velocidad para escribir. En escritorio es la columna derecha; en el móvil, la hoja bajo el visor. */
+
+.panel { display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.panel::-webkit-scrollbar { display: none; }
+
+.pestanas {
+  position: relative; flex: none; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; gap: 0;
+  border-radius: var(--radio-md); background: var(--superficie); border: 1px solid var(--borde); box-shadow: var(--sombra-sm);
+}
+.pestanas button {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: var(--toque); border: 0; background: transparent; border-radius: var(--radio-sm); font-size: 13.5px; font-weight: 600; color: var(--suave);
+}
+.pestanas button svg { width: 18px; height: 18px; }
+.pestanas button:hover:not(:disabled) { background: transparent; color: var(--texto); }
+.pestanas button[aria-selected="true"], .pestanas button[aria-selected="true"]:hover { color: var(--sobre-color); }
+.pestanas .solo-movil { display: none; }                  /* la pestaña Guía solo existe en la hoja del móvil */
+.pestana-indicador {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: var(--radio-sm);
+  background: var(--primario); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 6px 16px -8px color-mix(in srgb, var(--primario) 90%, transparent);
+  transition: transform .38s var(--salida), background-color .3s ease, box-shadow .3s ease;
+}
+.panel[data-vista="practica"] .pestana-indicador {
+  transform: translateX(100%); background: var(--violeta-fill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 6px 16px -8px color-mix(in srgb, var(--violeta-fill) 90%, transparent);
+}
+
+/* ---------- Seña actual + anillo hold-to-type ---------- */
+/* Escritorio: una sola tarjeta (anillo + texto + velocidad). Móvil: el anillo (#sena) flota sobre el visor como HUD */
+.sena-tarjeta { display: flex; flex-direction: column; align-items: center; padding: clamp(16px, 2.4vh, 26px) 20px 18px; text-align: center; }
+.panel[data-vista="practica"] .sena-tarjeta { display: none; }
+.sena { --color-fase: var(--apagado); display: flex; flex-direction: column; align-items: center; }
+.sena[data-fase="bajo"], .chip-mano[data-fase="bajo"] { --color-fase: var(--azul-claro); }
+.sena[data-fase="medio"], .chip-mano[data-fase="medio"] { --color-fase: var(--ambar); }
+.sena[data-fase="listo"], .chip-mano[data-fase="listo"] { --color-fase: var(--verde); }
+.sena[data-fase="pose"] { --color-fase: var(--tenue); }
+.anillo { position: relative; width: clamp(140px, 20vh, 220px); aspect-ratio: 1; border-radius: 50%; transition: var(--trans); }
+.anillo svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.anillo circle { stroke-width: 11; fill: none; }
+.anillo .pista { stroke: var(--linea); transition: stroke-dasharray .3s ease; }
+.anillo .progreso {
+  stroke: var(--color-fase); stroke-linecap: round;
+  stroke-dasharray: 653.45; stroke-dashoffset: 653.45;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-fase) 55%, transparent));
+  transition: stroke-dashoffset .15s linear, stroke .3s ease, opacity .3s ease;
+}
+/* Marcas de dial por fuera del anillo (60); se tiñen de verde al confirmar */
+.anillo::before, .anillo::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  -webkit-mask: radial-gradient(farthest-side, transparent 93%, #000 94%); mask: radial-gradient(farthest-side, transparent 93%, #000 94%);
+}
+.anillo::before { background: repeating-conic-gradient(from -1deg, var(--linea) 0 2deg, transparent 2deg 6deg); }
+.anillo::after {
+  background: repeating-conic-gradient(from -1deg, color-mix(in srgb, var(--verde) 70%, transparent) 0 2deg, transparent 2deg 6deg);
+  opacity: 0; transition: opacity .35s ease;
+}
+.sena[data-fase="listo"] .anillo::after { opacity: 1; }
+.sena[data-fase="nada"] .anillo .pista { stroke-dasharray: 1 11; }     /* reposo: anillo punteado, sin progreso */
+.sena[data-fase="pose"] .progreso { stroke-dasharray: 4 14; stroke-dashoffset: 0 !important; }
+.letra {
+  position: absolute; inset: 0; display: grid; place-items: center; isolation: isolate;
+  font: 800 clamp(60px, 9vh, 104px)/1 var(--fuente-display); letter-spacing: -.04em;
+  color: var(--texto); transition: var(--trans);
+}
+.letra::before {                      /* disco interior que toma el color de la fase */
+  content: ""; position: absolute; inset: 15%; z-index: -1; border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--color-fase) 13%, var(--superficie-2)), var(--superficie-2) 72%);
+  border: 1px solid var(--borde); transition: background .3s ease;
+}
+.letra.larga { font-size: clamp(22px, 3.2vh, 30px); letter-spacing: .01em; }
+.sena[data-fase="nada"] .letra { color: var(--apagado); }
+.sena[data-fase="nada"] .progreso { opacity: 0; }
+.sena[data-fase="medio"] .letra { color: color-mix(in srgb, var(--ambar) 30%, var(--texto)); }
+.sena[data-fase="listo"] .letra { color: var(--verde); }
+.sena[data-fase="listo"] .anillo { box-shadow: 0 0 46px -8px var(--brillo-verde), inset 0 0 30px -12px var(--brillo-verde); }
+.sena.pulso .anillo { animation: pulso-brillo .75s ease-out; }
+@keyframes pulso-brillo {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 var(--brillo-verde); }
+  35% { transform: scale(1.05); }
+  100% { transform: scale(1); box-shadow: 0 0 0 26px transparent, 0 0 46px -8px var(--brillo-verde); }
+}
+
+.lado-etiqueta {
+  margin-top: 14px; display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px 0 10px;
+  border-radius: 999px; background: var(--superficie-2); border: 1px solid var(--borde);
+  font-size: 12.5px; font-weight: 600; color: var(--suave); transition: var(--trans);
+}
+.lado-etiqueta::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--color-lado, var(--tenue)); box-shadow: 0 0 8px var(--color-lado, transparent); }
+.lado-etiqueta[data-lado="Izq"] { --color-lado: var(--izq); }
+.lado-etiqueta[data-lado="Der"] { --color-lado: var(--der); }
+.estado-texto { margin: 10px 0 0; font-size: calc(14px * var(--escala)); color: var(--suave); min-height: 21px; line-height: 1.5; }
+
+.como {
+  width: 100%; margin-top: 14px; padding: 12px 16px; border-radius: var(--radio-md); text-align: left;
+  background: var(--superficie-2); border: 1px solid var(--borde);
+}
+.como p { margin: 6px 0 0; font-size: calc(14px * var(--escala)); line-height: 1.45; color: var(--texto); }
+.como .como-mov { color: var(--ambar); font-size: calc(13px * var(--escala)); }
+.como .como-mov:empty { display: none; }
+
+/* Velocidad del hold-to-type (vista Traducir) */
+.velocidad {
+  width: 100%; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--borde);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.velocidad .segmentado { width: 100%; }
+.velocidad .segmentado button { flex: 1; height: var(--toque); }
+.velocidad small { font-size: 12.5px; color: var(--tenue); }
+.ajuste { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--borde); }
+.ajuste-texto { display: flex; flex-direction: column; min-width: 0; }
+.ajuste-texto small { font-size: 12px; color: var(--tenue); line-height: 1.4; }
