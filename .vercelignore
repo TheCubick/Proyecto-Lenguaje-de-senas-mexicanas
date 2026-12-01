@@ -5,3 +5,5 @@
 !/web
 !/vercel.json
 /web/pruebas
+# Subproducto de python/exportar_clips.py que la interfaz no lee
+/pagina_dinamica/video/clips.json

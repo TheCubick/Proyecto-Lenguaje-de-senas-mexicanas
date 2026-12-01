@@ -81,14 +81,15 @@ Calibrado y probado con **nueve sesiones guiadas** grabadas con la cámara real,
 | Rostro, eventos falsos en 19.4 min | — | **11** (versión anterior: 100) |
 | Frases del dataset en repetición de video | — | 46 aceptadas, 0 falsas |
 | Motor de JavaScript contra Python | — | **0 diferencias** en 3 976 fotogramas |
-| Velocidad | — | 25-26 FPS conectada; 17 FPS en batería con dos manos |
+| Velocidad (Python) | — | 25-26 FPS conectada; 17 FPS en batería con dos manos |
+| Velocidad en el navegador, Moto G7 Play (Android 10, gama de entrada) | 3.5 FPS, 255 ms por inferencia | **8.2-8.9 FPS, ~90 ms** con una mano (cámara real, 2026-11-30) |
 
 **Limitaciones:**
 - La **P y la R** dependen de cómo cruces los dedos y en las pruebas se confundieron.
 - Hay preguntas falsas con las cejas mientras haces letras, al mirar la mano o la pantalla.
 - Todo se calibró con una sola persona.
-- La versión del navegador aún no se midió con una cámara real; sus landmarks pueden diferir un poco de los de Python.
-- En la versión publicada no hay videos de demostración (los videos de terceros no se suben) y las muestras propias se guardan solo en ese navegador.
+- La versión del navegador se midió con cámara real solo en un Moto G7 Play (y con un fotograma fijo en otros equipos); sus landmarks pueden diferir un poco de los de Python y en Android de gama baja pasa a una mano para mantener ~8 FPS, así que las frases con dos manos pueden perder precisión (se recupera apagando el Modo rendimiento en Avanzado).
+- En la versión publicada, Práctica reproduce 27 clips cortos de las letras (`pagina_dinamica/video/`); no hay clips de las frases (los videos completos de terceros no se suben) y las muestras propias se guardan solo en ese navegador.
 
 ## Estructura
 
@@ -100,7 +101,8 @@ Proyecto/
 ├── datos/         # Cortes de los videos (dataset_config.json); videos y dataset no se suben
 ├── docs/          # Documentación técnica, del dataset y de pruebas en Android
 ├── requirements.txt # Dependencias de Python (versiones exactas)
-├── vercel.json    # Publicación en Vercel (solo pagina_dinamica/ y web/)
+├── vercel.json    # Reescrituras y cabeceras de Vercel
+├── .vercelignore  # Lo que se publica en Vercel: solo pagina_dinamica/ y web/ (sin web/pruebas)
 └── CLAUDE.md      # Mapa compacto del código para el asistente de programación
 ```
 
