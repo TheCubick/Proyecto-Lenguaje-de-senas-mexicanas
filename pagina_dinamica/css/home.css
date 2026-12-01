@@ -4,10 +4,11 @@
 .vista-home::-webkit-scrollbar { display: none; }
 .home-contenido { width: min(100%, 440px); margin: auto; display: flex; flex-direction: column; gap: var(--e5); }   /* auto: centra y, si no cabe, empieza arriba y se desplaza */
 
-/* La imagen trae el texto TC-LSM en azul marino: sobre el tema oscuro va en una placa clara para no perder contraste */
+/* Banner con transparencia real (sin placa): dos versiones, la del tema oscuro con el texto TC-LSM y el guion en el color de texto */
 .banner { margin: 0; display: grid; place-items: center; }
 .banner img { display: block; width: 100%; max-width: 420px; height: auto; }
-[data-theme="dark"] .banner { padding: var(--e3) var(--e4); border-radius: var(--radio); background: #ffffff; box-shadow: var(--sombra); }
+.banner .banner-oscuro, [data-theme="dark"] .banner .banner-claro { display: none; }
+[data-theme="dark"] .banner .banner-oscuro { display: block; }
 
 .home-acciones { display: flex; flex-direction: column; align-items: center; gap: var(--e4); }
 .btn-home {

@@ -127,11 +127,18 @@ comprobar(practica.letra === "A" && S.poseActual === S.poses.A, "elegir A en la 
 await avanzar(400, () => practica.aciertos >= 1);
 comprobar(!S.pausado && practica.aciertos === 1 && practica.dominadas.has("A") && $("aciertos").textContent === "1" && $("racha").textContent === "1", "hacer la A suma un acierto y una racha");
 comprobar($("ref").classList.contains("volteada"), "la tarjeta de referencia gira al acertar");
+const conA = ["Izq", "Der"].find((l) => S.ultimo.manos[l].sena === "A");
+comprobar(!!conA && $(`mini-${conA}`).getAttribute("data-estado") === S.ultimo.manos[conA].estado && $(`mini-${conA}`).querySelector(".mini-letra").textContent === "A",
+  "las tarjetas de manos, ahora en Avanzado (cerrado), siguen la mano en vivo", String(conA));
+comprobar($("rostro").getAttribute("data-modo") === (S.ultimo.navegador?.rostro === "apagado" ? "APAGADO" : S.ultimo.rostro.modo), "y la tarjeta del rostro sigue el modo del motor también en Práctica");
 
 // ---------- 4. Traducir ----------
 console.log("# Traducir: texto, manos, voltear cámara");
-$("tab-traducir").click();
-comprobar(S.pantalla === "traducir" && !practica.activa && !$("sena").hidden && $("practica").hidden && entradas.length === 2 && history.state.vista === "traducir", "la pestaña Traducir cambia de vista sin apilar historial");
+comprobar(!doc.querySelector(".pestanas") && !doc.querySelector("#vista-camara button[data-vista]"), "en las vistas de cámara no hay selector Traducir ↔ Práctica");
+$("btn-volver").click();
+comprobar(await esperar(() => S.pantalla === "home"), "de Práctica se vuelve a Home (←) para cambiar de vista");
+$("ir-traducir").click();
+comprobar(S.pantalla === "traducir" && !practica.activa && !$("sena").hidden && $("practica").hidden && entradas.length === 2 && history.state.vista === "traducir", "Traducir se elige desde Home y no apila historial de más");
 comprobar(entradas.at(-1).url.includes("vista=traducir"), "y la URL pasa a ?vista=traducir");
 $("saltar").click();
 comprobar(Elemento.enfocado?.id === "vista-camara", "«Saltar al contenido» enfoca la vista de cámara");
@@ -174,6 +181,23 @@ comprobar(!$("vista-home").hidden && $("vista-camara").hidden && $("btn-volver")
 comprobar(Elemento.enfocado?.id === "titulo-vista" && !entradas[pos].url.includes("vista="), "con el foco en su título y la URL sin ?vista");
 $("saltar").click();
 comprobar(Elemento.enfocado?.id === "vista-home", "«Saltar al contenido» enfoca Home");
+comprobar($("btn-menu").getAttribute("aria-label") === "Menú" && $("menu-titulo").textContent === "Menú" && $("menu-cerrar").getAttribute("aria-label") === "Cerrar menú", "en Home el botón de la barra vuelve a ser «Menú» (☰)");
+$("btn-menu").click();
+comprobar(!$("menu").hidden && Elemento.enfocado?.id === "menu-cerrar", "en Home el menú desplegable manda el foco a su botón de cierre");
+comprobar(["btn-tema", "btn-guia", "tam-texto", "btn-movimiento", "voz"].every((id) => !!$(id).closest(".solo-home")) && ["velocidad", "mini-Izq", "rostro", "btn-fps", "btn-motor"].every((id) => !$(id).closest(".solo-home") && !!$(id).closest(".solo-camara")),
+  "Menú (Home): solo tema, guía, accesibilidad, movimiento y voz; lo de Avanzado queda fuera de él");
+comprobar([...$("tam-texto").children].map((b) => b.textContent).join("|") === "Normal|Grande|Muy Grande", "Accesibilidad: Normal | Grande | Muy Grande");
+$("btn-tema").click();
+comprobar(doc.documentElement.dataset.theme === "light" && almacen.get("lsm-tema") === "light" && $("btn-tema").getAttribute("aria-checked") === "false" && $("meta-tema").content === "#f5f7fb", "Tema: pasa a claro, lo guarda y cambia theme-color");
+tecla("t");
+comprobar(doc.documentElement.dataset.theme === "dark" && almacen.get("lsm-tema") === "dark", "la tecla T lo devuelve a oscuro");
+$("tam-texto").children[1].click();
+comprobar(doc.documentElement.style["--escala"] === "1.15" && almacen.get("lsm-texto") === "1.15" && $("tam-texto").children[1].getAttribute("aria-checked") === "true", "Accesibilidad: texto Grande (--escala 1.15)");
+$("btn-movimiento").click();
+comprobar(doc.documentElement.dataset.movimiento === "reducido" && almacen.get("lsm-movimiento") === "on", "Accesibilidad: reducir movimiento");
+$("voz").click();
+comprobar($("voz").getAttribute("aria-pressed") === "false" && almacen.get("lsm-voz") === "off", "Menú: el interruptor de voz la apaga");
+tecla("Escape");
 comprobar(await esperar(() => S.pausado && !S.socket.activo), "al volver a Home el motor pausa la cámara", `pausado=${S.pausado} activo=${S.socket.activo}`);
 comprobar(camara.cerradas >= camara.abiertas - 1 && camara.cerradas >= 1, `la cámara se suelta (abiertas ${camara.abiertas}, cerradas ${camara.cerradas})`);
 $("btn-historial").click();
@@ -201,34 +225,69 @@ tecla("d");
 await repetir(2);
 comprobar($("diagnostico").hidden, "y otra vez D lo apaga");
 
-// ---------- 8. Menú, tema y accesibilidad ----------
-console.log("# Menú");
+// ---------- 8. Avanzado: el engranaje de Traducir y Práctica ----------
+console.log("# Avanzado");
+const accion = (a) => doc.querySelector(`[data-accion="${a}"]`);
+comprobar($("btn-menu").getAttribute("aria-label").startsWith("Avanzado") && $("btn-menu").title === "Avanzado" && $("menu-titulo").textContent === "Avanzado" && $("menu-cerrar").getAttribute("aria-label") === "Cerrar avanzado"
+  && $("btn-menu").getAttribute("aria-haspopup") === "dialog" && $("menu").getAttribute("role") === "dialog", "en Traducir el botón de la barra es el engranaje «Avanzado» y abre un diálogo");
+comprobar(["velocidad", "velocidad-ayuda", "mini-Izq", "mini-Der", "rostro", "btn-rostro", "ajuste-rendimiento", "btn-fps", "btn-motor"].every((id) => $("menu").contains($(id)) && !!$(id).closest(".solo-camara")) && ["RECALIBRAR", "DIAGNOSTICO"].every((a) => $("menu").contains(accion(a))),
+  "Avanzado: velocidad, manos, rostro, calibración, FPS y rendimiento están dentro del panel");
+comprobar(["btn-tema", "btn-guia", "tam-texto", "btn-movimiento", "voz"].every((id) => !!$(id).closest(".solo-home") && !$(id).closest(".solo-camara")), "y el menú de Home (tema, guía, accesibilidad, voz) no aparece en las vistas de cámara");
+const barra = [...doc.querySelector(".acciones").children].map((b) => b.dataset.accion ?? b.id);
+comprobar(barra.join() === "ESPACIO,BORRAR,LIMPIAR,LEER,guardar-muestra", "la barra de acciones solo trae Espacio, Borrar, Limpiar y Leer (más Guardar, que solo aparece en Práctica > Frases)", barra.join());
+const enviados = [], enviarOriginal = S.socket.send.bind(S.socket);
+S.socket.send = (m) => { enviados.push(JSON.parse(m).accion); enviarOriginal(m); };
 $("btn-menu").click();
-comprobar(!$("menu").hidden && !$("menu-fondo").hidden && $("btn-menu").getAttribute("aria-expanded") === "true", "el botón de menú lo abre");
-tecla("Escape");
-comprobar($("menu").hidden && $("menu-fondo").hidden && $("btn-menu").getAttribute("aria-expanded") === "false", "Escape lo cierra");
-$("btn-menu").click();
-$("btn-tema").click();
-comprobar(doc.documentElement.dataset.theme === "light" && almacen.get("lsm-tema") === "light" && $("btn-tema").getAttribute("aria-checked") === "false" && $("meta-tema").content === "#f5f7fb", "Tema: pasa a claro, lo guarda y cambia theme-color");
-tecla("t");
-comprobar(doc.documentElement.dataset.theme === "dark" && almacen.get("lsm-tema") === "dark", "la tecla T lo devuelve a oscuro");
-$("tam-texto").children[1].click();
-comprobar(doc.documentElement.style["--escala"] === "1.15" && almacen.get("lsm-texto") === "1.15" && $("tam-texto").children[1].getAttribute("aria-checked") === "true", "Accesibilidad: texto Grande (--escala 1.15)");
-$("btn-movimiento").click();
-comprobar(doc.documentElement.dataset.movimiento === "reducido" && almacen.get("lsm-movimiento") === "on", "Accesibilidad: reducir movimiento");
-$("voz").click();
-comprobar($("voz").getAttribute("aria-pressed") === "false" && almacen.get("lsm-voz") === "off", "Ajustes: el interruptor de voz la apaga");
+comprobar(!$("menu").hidden && !$("menu-fondo").hidden && $("btn-menu").getAttribute("aria-expanded") === "true" && Elemento.enfocado?.id === "menu-cerrar", "el engranaje abre Avanzado con aria-expanded y el foco en el botón ×");
+$("saltar").focus();
+comprobar(Elemento.enfocado?.id === "menu-cerrar", "con el panel abierto el foco no se va al fondo: Tab vuelve al panel");
+accion("RECALIBRAR").focus();
+accion("RECALIBRAR").click();
+accion("DIAGNOSTICO").click();
+await repetir(2);
+comprobar(enviados.includes("RECALIBRAR") && enviados.includes("DIAGNOSTICO") && !$("diagnostico").hidden && accion("DIAGNOSTICO").classList.contains("activo") && Elemento.enfocado === accion("RECALIBRAR"),
+  "Recalibrar y Diagnóstico funcionan desde el panel (el diagnóstico se enciende) y el foco se queda en el botón");
+accion("DIAGNOSTICO").click();
+await repetir(2);
+comprobar($("diagnostico").hidden && !accion("DIAGNOSTICO").classList.contains("activo"), "y Diagnóstico se apaga otra vez");
+delete S.socket.send;
+$("velocidad").children[2].click();
+comprobar(S.segundos === 0.7 && $("velocidad-ayuda").textContent.includes("0.7"), "la velocidad Rápida se elige desde el panel");
+$("velocidad").children[1].click();
+comprobar($("app").dataset.fps === "oculto" && $("btn-fps").getAttribute("aria-checked") === "false", "el indicador FPS · ms de la barra superior está oculto de fábrica");
+$("btn-fps").click();
+comprobar($("app").dataset.fps === "visible" && $("btn-fps").getAttribute("aria-checked") === "true" && almacen.get("lsm-fps") === "on", "el interruptor FPS lo muestra y lo recuerda");
+$("btn-fps").click();
+comprobar($("app").dataset.fps === "oculto" && almacen.get("lsm-fps") === "off", "y lo vuelve a ocultar");
 $("btn-motor").click();
-comprobar($("menu").hidden && await esperar(() => S.pausado), "Ajustes: Pausar cámara cierra el menú y pausa");
+comprobar($("menu").hidden && await esperar(() => S.pausado), "Pausar cámara (en Avanzado) cierra el panel y pausa");
 $("btn-motor").click();
 comprobar(await esperar(() => S.socket.activo), "y Iniciar cámara la reanuda");
 await repetir(3);
+$("btn-menu").click();
+tecla("Escape");
+comprobar($("menu").hidden && $("menu-fondo").hidden && $("btn-menu").getAttribute("aria-expanded") === "false" && Elemento.enfocado?.id === "btn-menu", "Escape cierra Avanzado y el foco vuelve al engranaje");
+$("btn-menu").click();
+$("menu-cerrar").click();
+comprobar($("menu").hidden && Elemento.enfocado?.id === "btn-menu", "el botón × lo cierra");
+$("btn-menu").click();
+$("menu-fondo").click();
+comprobar($("menu").hidden && $("menu-fondo").hidden, "tocar fuera (el velo) lo cierra");
+doc.querySelector('[data-accion="ESPACIO"]').focus();
+doc.querySelector('[data-accion="ESPACIO"]').click();
+comprobar(Elemento.enfocado !== doc.querySelector('[data-accion="ESPACIO"]'), "en la barra de acciones el botón sigue soltando el foco al pulsarlo");
 
 // ---------- 9. Guía ----------
 console.log("# Guía");
+$("btn-guia-panel").click();
+comprobar($("guia").classList.contains("abierta") && !$("guia-fondo").hidden && $("btn-guia-panel").getAttribute("aria-expanded") === "true", "Guía del alfabeto: el botón del panel abre la hoja");
+$("guia-cerrar").click();
+comprobar(!$("guia").classList.contains("abierta") && $("btn-guia-panel").getAttribute("aria-expanded") === "false", "y su × la cierra");
+$("btn-volver").click();
+await esperar(() => S.pantalla === "home");
 $("btn-menu").click();
 $("btn-guia").click();
-comprobar($("guia").classList.contains("abierta") && !$("guia-fondo").hidden && $("menu").hidden, "Guía del alfabeto: abre la hoja y cierra el menú");
+comprobar($("guia").classList.contains("abierta") && !$("guia-fondo").hidden && $("menu").hidden, "Guía del alfabeto (Menú de Home): abre la hoja y cierra el menú");
 const elegida = S.claves[3];
 $("guia-lista").children[3].click();
 comprobar(S.pantalla === "practica" && practica.letra === elegida && !$("guia").classList.contains("abierta"), `tocar una letra de la guía la practica (${elegida})`);

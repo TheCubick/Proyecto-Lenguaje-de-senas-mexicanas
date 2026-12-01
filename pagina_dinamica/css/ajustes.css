@@ -1,0 +1,68 @@
+/* El #menu de la barra superior tiene dos caras. Home: «Menú» (desplegable de componentes.css: tema, guía, accesibilidad, movimiento y
+   voz). Traducir y Práctica: «Avanzado», con el engranaje: cajón a la derecha con un velo sutil en escritorio y hoja que sube desde abajo
+   en el móvil. Junta lo que salió de la pantalla principal (velocidad para escribir, manos, rostro, calibración) con el interruptor FPS.
+   Sin backdrop-filter: detrás corre el video de la cámara. */
+
+/* Botón de la barra: ☰ en Home, engranaje en las vistas de cámara */
+.boton-menu .icono-ajustes, .app:not([data-pantalla="home"]) .boton-menu .icono-menu { display: none; }
+.app:not([data-pantalla="home"]) .boton-menu .icono-ajustes { display: block; }
+.boton-menu[aria-expanded="true"] { background: var(--superficie-2); border-color: var(--borde); }
+/* Cada pantalla muestra solo su panel: en Home no hay Avanzado y en Traducir y Práctica no está el menú de inicio */
+.app[data-pantalla="home"] .solo-camara, .app:not([data-pantalla="home"]) .solo-home { display: none; }
+
+/* Cabecera: [icono] título centrado [cerrar]. En Home el icono de plegar (izquierda) cierra; en las vistas de cámara cierra la × (derecha) */
+.menu-cabeza { display: grid; grid-template-columns: var(--toque) 1fr var(--toque); align-items: center; padding-bottom: var(--e1); }
+.menu-cabeza h2 { grid-column: 2; grid-row: 1; margin: 0; text-align: center; font: 700 calc(18px * var(--escala))/1.2 var(--fuente-display); letter-spacing: -.015em; }
+.menu-cabeza #menu-cerrar { grid-column: 1; grid-row: 1; }
+.menu-cabeza .cabeza-icono { display: none; grid-column: 1; grid-row: 1; justify-self: center; width: 22px; height: 22px; color: var(--suave); }
+#menu-cerrar .icono-cerrar, .app:not([data-pantalla="home"]) #menu-cerrar .icono-plegar { display: none; }
+.app:not([data-pantalla="home"]) #menu-cerrar .icono-cerrar { display: block; }
+.app:not([data-pantalla="home"]) .cabeza-icono { display: block; }
+.app:not([data-pantalla="home"]) .menu-cabeza #menu-cerrar { grid-column: 3; }
+
+/* ---------- Cajón (escritorio y tableta) ---------- */
+.app:not([data-pantalla="home"]) .menu-fondo { background: rgba(2, 8, 22, .36); }
+.app:not([data-pantalla="home"]) .menu {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(400px, 100vw); max-height: none; padding: 0 env(safe-area-inset-right) max(var(--e4), env(safe-area-inset-bottom)) 0;
+  scroll-padding-top: 72px; scrollbar-width: thin; scrollbar-color: var(--apagado) transparent;      /* la cabecera fija no tapa el control enfocado */
+  border-width: 0 0 0 1px; border-radius: 0; box-shadow: -30px 0 60px rgba(0, 0, 0, .35); animation: cajon-entra .28s var(--salida);
+}
+.app:not([data-pantalla="home"]) .menu-cabeza { position: sticky; top: 0; z-index: 2; padding: var(--e2) var(--e3) var(--e1); background: var(--superficie); }
+@keyframes cajon-entra { from { transform: translateX(100%); } }
+@keyframes hoja-entra { from { transform: translateY(100%); } }
+
+/* ---------- Hoja (móvil) ---------- */
+@media (max-width: 768px) {
+  .app:not([data-pantalla="home"]) .menu {
+    top: auto; left: 0; width: auto; max-height: min(85dvh, 720px); padding-left: env(safe-area-inset-left);
+    border-width: 1px 0 0; border-radius: var(--radio) var(--radio) 0 0; box-shadow: 0 -18px 44px -12px rgba(0, 0, 0, .5); animation-name: hoja-entra;
+  }
+}
+
+/* ---------- Bloques de Avanzado: título, control debajo; los bloques se separan por aire y los grupos por un divisor ---------- */
+.app:not([data-pantalla="home"]) .menu-grupo { padding: var(--e2) var(--e2) var(--e3); }
+.menu-bloque { display: flex; flex-direction: column; }
+.menu-bloque + .menu-bloque, .menu-bloque + .menu-fila { margin-top: var(--e3); }
+.menu-bloque > :not(.menu-titulo) { margin-inline: var(--e3); }          /* controles y tarjetas alineados con el texto de las filas */
+.menu-bloque > small { margin-top: var(--e2); font-size: calc(12.5px * var(--escala)); line-height: 1.4; color: var(--tenue); }
+.menu-bloque > .segmentado { flex: none; }
+.menu .tarjeta, .menu .mano-mini { background: var(--superficie-2); border-radius: var(--radio-md); }
+.menu .tarjeta { box-shadow: none; }
+.menu .manos { gap: var(--e2); }
+.menu .mano-mini { padding: 10px 12px 15px; }
+.menu .rostro { padding: var(--e3) var(--e4); }
+
+/* Calibración y herramientas: dos botones de tono de 48 px (uno debajo del otro si no caben); Diagnóstico se pinta verde mientras está encendido */
+.herramientas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: var(--e2); }
+.herramientas button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--e2); min-height: 48px; padding: 0 var(--e3);
+  border-radius: var(--radio-md); font-size: calc(14px * var(--escala)); font-weight: 600;
+}
+.herramientas svg { width: 18px; height: 18px; flex: none; }
+.herramientas button.activo, .herramientas button.activo:hover:not(:disabled) {
+  color: var(--verde); background: color-mix(in srgb, var(--verde) 12%, var(--superficie-2)); border-color: color-mix(in srgb, var(--verde) 46%, transparent);
+}
+
+/* Modo rendimiento (solo motor del navegador): una fila del menú con su interruptor */
+.ajuste-texto { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.ajuste-texto small { font-size: calc(12px * var(--escala)); font-weight: 500; line-height: 1.4; color: var(--tenue); }

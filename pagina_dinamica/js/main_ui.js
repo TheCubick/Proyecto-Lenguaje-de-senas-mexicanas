@@ -6,6 +6,7 @@ import { S, practica } from "./estado.js";
 import { registrarServiceWorker } from "./pwa.js";
 import { iniciarTema, iniciarAccesibilidad } from "./tema_accesibilidad.js";
 import { iniciarMenu } from "./menu.js";
+import { iniciarFps } from "./fps_ui.js";
 import { iniciarAjustes } from "./traductor_ui.js";
 import { iniciarRostro } from "./rostro_ui.js";
 import { prepararVideo, iniciarCamaraUI } from "./camara_ui.js";
@@ -29,6 +30,7 @@ prepararVideo();                                       // con el motor del naveg
 iniciarTema();                                         // primero: deja listos los colores del esqueleto
 iniciarAccesibilidad();
 iniciarMenu();
+iniciarFps();
 iniciarAjustes();
 iniciarRostro();
 iniciarCamaraUI();

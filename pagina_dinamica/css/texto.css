@@ -48,26 +48,23 @@
 .gesto-diag[data-tono="no"] { color: var(--ambar); }
 .gesto-diag[data-tono="grabando"] { color: var(--azul-claro); }
 
-/* Barra de acciones: una pastilla bajo el video; cada botón lleva icono + etiqueta y el tinte de su acción */
+/* Barra de acciones: una pastilla centrada bajo el video con las cuatro de escribir (Espacio, Borrar, Limpiar y Leer); cada botón
+   lleva icono + etiqueta y el tinte de su acción. Recalibrar y Diagnóstico están en el panel de configuración (ajustes.css) */
 .acciones {
-  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; padding: 6px; min-width: 0;
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; justify-self: center; max-width: 100%; padding: 6px; min-width: 0;
   border-radius: 18px; background: var(--superficie); border: 1px solid var(--borde); box-shadow: var(--sombra-sm);
 }
 .acciones button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--toque); padding: 0 15px;
-  font-size: 13px; font-weight: 600; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 132px; height: 48px; padding: 0 var(--e5);
+  font-size: calc(14px * var(--escala)); font-weight: 600; border-radius: 12px;
 }
 .acciones .btn-tono, .acciones .btn-tono:hover:not(:disabled) { color: var(--c); }
-.acciones button svg { width: 17px; height: 17px; flex: none; }
-.acciones button.activo, .acciones button.activo:hover:not(:disabled) {
-  color: var(--verde); background: color-mix(in srgb, var(--verde) 14%, var(--superficie-2)); border-color: color-mix(in srgb, var(--verde) 46%, transparent);
-}
+.acciones button svg { width: 18px; height: 18px; flex: none; }
 .acciones .accion-guardar, .acciones .accion-guardar:hover:not(:disabled) {
   color: var(--sobre-color); background: var(--primario); border-color: var(--primario);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 6px 16px -8px color-mix(in srgb, var(--primario) 85%, transparent);
 }
 .acciones .accion-guardar:disabled { color: var(--tenue); background: var(--superficie-2); border-color: var(--borde); box-shadow: none; }
-.separador { width: 1px; height: 24px; background: var(--borde-fuerte); margin: 0 4px; }
 /* «Guardar» solo existe en Práctica > Frases (ahí guarda tu último movimiento como muestra) */
 .acciones .accion-guardar { display: none; }
 .app:has(#practica:not([hidden]) #selector-gestos:not([hidden])) .acciones .accion-guardar { display: inline-flex; }

@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="/pagina_dinamica/css/texto.css">
   <link rel="stylesheet" href="/pagina_dinamica/css/panel.css">
   <link rel="stylesheet" href="/pagina_dinamica/css/manos_rostro.css">
+  <link rel="stylesheet" href="/pagina_dinamica/css/ajustes.css">
   <link rel="stylesheet" href="/pagina_dinamica/css/practica.css">
   <link rel="stylesheet" href="/pagina_dinamica/css/guia.css">
   <link rel="stylesheet" href="/pagina_dinamica/css/adaptable.css">
@@ -43,8 +44,8 @@
 <body>
 <!-- Aplicación web dinámica: data-pantalla = home | traducir | practica (js/navegacion.js) -->
 <a class="saltar" id="saltar" href="#vista-home">Saltar al contenido</a>
-<div class="app" id="app" data-pantalla="home">
-  <!-- ================= Barra superior: [← volver] título · estado del motor · [☰ menú] ================= -->
+<div class="app" id="app" data-pantalla="home" data-fps="oculto">
+  <!-- ================= Barra superior: [← volver] título · estado del motor · [☰ menú en Home | engranaje: Avanzado en Traducir y Práctica] ================= -->
   <header class="barra-sup">
     <button class="boton-icono boton-volver" id="btn-volver" type="button" data-vista="home" aria-label="Volver al inicio" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"/></svg></button>
@@ -54,39 +55,71 @@
       <span class="fps" id="rendimiento" title="FPS del motor · latencia desde la captura hasta el dibujo"><b id="fps">--</b>&nbsp;FPS<span class="fps-lat"> · <b id="latencia">--</b>&nbsp;ms</span></span>
     </div>
     <div class="menu-contenedor">
-      <button class="boton-icono boton-menu" id="btn-menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menú">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <!-- Home: «Menú» (☰). Traducir y Práctica: «Avanzado» (engranaje); js/menu.js lo nombra y css/ajustes.css cambia el icono -->
+      <button class="boton-icono boton-menu" id="btn-menu" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu" aria-label="Menú" title="Menú">
+        <svg class="icono-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <svg class="icono-ajustes" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <div class="menu-fondo" id="menu-fondo" hidden></div>
-      <div class="menu" id="menu" role="group" aria-label="Menú de la aplicación" hidden>
-        <div class="menu-grupo">
-          <button class="menu-fila" id="btn-tema" type="button" role="switch" aria-checked="true" aria-label="Tema oscuro" title="Tema claro / oscuro (T)">
-            <svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-            <svg class="luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
-            <span class="menu-texto">Tema oscuro</span><span class="conmutador" aria-hidden="true"><i></i></span></button>
-          <button class="menu-fila" id="btn-guia" type="button" title="Guía del alfabeto (G)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            <span class="menu-texto">Guía del alfabeto</span>
-            <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      <div class="menu" id="menu" role="dialog" aria-modal="true" aria-labelledby="menu-titulo" hidden>
+        <!-- Home: «Menú» (tema, guía, accesibilidad, movimiento y voz). Traducir y Práctica: «Avanzado» (velocidad, manos, rostro, calibración y FPS).
+             css/ajustes.css muestra solo el grupo que toca (.solo-home / .solo-camara) y js/menu.js pone el nombre -->
+        <div class="menu-cabeza">
+          <svg class="cabeza-icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          <h2 id="menu-titulo">Menú</h2>
+          <button class="boton-icono" id="menu-cerrar" type="button" aria-label="Cerrar menú">
+            <svg class="icono-plegar" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h13M3 12h9M3 18h13m5-10-4 4 4 4"/></svg>
+            <svg class="icono-cerrar" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
-        <div class="menu-grupo" role="group" aria-labelledby="menu-acc">
-          <h2 class="menu-titulo" id="menu-acc">Accesibilidad</h2>
-          <div class="menu-fila">
-            <div class="segmentado" role="radiogroup" id="tam-texto" aria-label="Tamaño del texto">
-              <button type="button" role="radio" data-escala="1" aria-checked="true">Normal</button>
-              <button type="button" role="radio" data-escala="1.15" aria-checked="false">Grande</button>
-              <button type="button" role="radio" data-escala="1.3" aria-checked="false">Muy grande</button>
+        <!-- ---------- Avanzado (solo Traducir y Práctica). Antes estaba en la pantalla principal: mismos id y data-*, el motor los sigue actualizando ---------- -->
+        <div class="menu-grupo solo-camara">
+          <div class="menu-bloque" role="group" aria-labelledby="menu-velocidad"><h3 class="menu-titulo" id="menu-velocidad">Velocidad para escribir</h3>
+            <div class="segmentado" role="radiogroup" aria-label="Velocidad para escribir" id="velocidad">
+              <button type="button" role="radio" data-segundos="1.5" data-color="azul">Lenta</button>
+              <button type="button" role="radio" data-segundos="1" data-color="violeta">Normal</button>
+              <button type="button" role="radio" data-segundos="0.7" data-color="ambar">Rápida</button>
+            </div>
+            <small id="velocidad-ayuda">Sostén la seña quieta 1 s</small>
+          </div>
+          <div class="menu-bloque" role="group" aria-labelledby="menu-manos"><h3 class="menu-titulo" id="menu-manos">Manos detectadas</h3>
+            <div class="manos">
+              <div class="mano-mini" id="mini-Izq" data-lado="Izq" data-estado="ninguna"><i class="mini-punto"></i><div class="mini-info"><span class="mini-lado">Izquierda</span><span class="mini-estado">Sin detectar</span></div>
+                <b class="mini-letra">–</b><span class="mini-barra"><span></span></span></div>
+              <div class="mano-mini" id="mini-Der" data-lado="Der" data-estado="ninguna"><i class="mini-punto"></i><div class="mini-info"><span class="mini-lado">Derecha</span><span class="mini-estado">Sin detectar</span></div>
+                <b class="mini-letra">–</b><span class="mini-barra"><span></span></span></div>
             </div>
           </div>
-          <button class="menu-fila" id="btn-movimiento" type="button" role="switch" aria-checked="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2M9.6 4.6A2 2 0 1 1 11 8H2m10.6 11.4A2 2 0 1 0 14 16H2"/></svg>
-            <span class="menu-texto">Reducir movimiento</span><span class="conmutador" aria-hidden="true"><i></i></span></button>
+          <div class="menu-bloque" role="group" aria-labelledby="menu-rostro"><h3 class="menu-titulo" id="menu-rostro">Rostro</h3>
+            <section class="tarjeta rostro" id="rostro" data-modo="SIN_ROSTRO">
+              <div class="rostro-fila">
+                <span class="rostro-icono"><svg viewBox="0 0 24 24" id="rostro-svg" aria-hidden="true"></svg></span>
+                <div class="rostro-info"><strong id="rostro-titulo">Sin rostro</strong><span class="rostro-sub" id="rostro-sub">Colócate frente a la cámara</span></div>
+                <button class="interruptor" id="btn-rostro" type="button" role="switch" aria-checked="true" aria-label="Rastreo facial" hidden><span aria-hidden="true"></span></button>
+              </div>
+              <div class="rostro-carga" id="rostro-carga" hidden><span></span></div>
+              <div class="cejas" id="cejas" hidden>
+                <div class="cejas-cabeza"><span>Cejas</span><b id="cejas-valor">x1.00</b></div>
+                <div class="cejas-medidor"><span id="cejas-barra"></span><i id="cejas-umbral"></i></div>
+                <span class="cabeza" id="cabeza"></span>
+              </div>
+            </section>
+          </div>
         </div>
-        <div class="menu-grupo" role="group" aria-labelledby="menu-ajustes">
-          <h2 class="menu-titulo" id="menu-ajustes">Ajustes</h2>
-          <button class="menu-fila interruptor-voz" id="voz" type="button" data-voz="desactivada" aria-pressed="true" title="Activar o silenciar la voz (al activarla dice «Voz activada»)">
-            <svg class="voz-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-            <svg class="voz-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>
-            <span class="menu-texto" id="voz-texto">Voz</span><span class="conmutador" aria-hidden="true"><i></i></span></button>
+        <div class="menu-grupo solo-camara">
+          <div class="menu-bloque" role="group" aria-labelledby="menu-herramientas"><h3 class="menu-titulo" id="menu-herramientas">Calibración y herramientas</h3>
+            <div class="herramientas">
+              <button type="button" class="btn-tono" data-tono="violeta" data-accion="RECALIBRAR" title="Recalibrar rostro neutro (N)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span>Recalibrar</span></button>
+              <button type="button" class="btn-tono" data-tono="neutro" data-accion="DIAGNOSTICO" title="Diagnóstico (D): muestra tiempos, rasgos y el candidato de las frases">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Diagnóstico</span></button>
+            </div>
+          </div>
+          <!-- Indicador «FPS · ms» de la barra superior: oculto de fábrica; js/fps_ui.js recuerda la elección (lsm-fps) -->
+          <button class="menu-fila" id="btn-fps" type="button" role="switch" aria-checked="false" title="Mostrar FPS y latencia en la barra superior">
+            <span class="menu-texto">FPS</span><span class="conmutador" aria-hidden="true"><i></i></span></button>
+          <div class="menu-fila ajuste" id="ajuste-rendimiento" hidden>   <!-- solo motor del navegador: se enciende solo si el equipo da < 8 FPS -->
+            <div class="ajuste-texto"><span>Modo rendimiento</span><small>Equipos lentos: 1 mano, sin rostro y menos carga</small></div>
+            <button class="interruptor" id="btn-rendimiento" type="button" role="switch" aria-checked="false" aria-label="Modo rendimiento" title="1 mano, sin rostro y la interfaz con aire entre inferencias"><span aria-hidden="true"></span></button>
+          </div>
           <button class="menu-fila btn-motor" id="btn-motor" type="button" data-motor="activo" title="Pausar o reanudar la cámara (el servidor y el texto siguen)">
             <svg class="icono-pausa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
             <svg class="icono-iniciar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
@@ -96,13 +129,36 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><path d="M12 2v10"/></svg>
             <span class="menu-texto"><span id="detener-texto">Apagar</span> traductor</span></button>
         </div>
+        <!-- ---------- Menú (solo Home) ---------- -->
+        <div class="menu-grupo solo-home">
+          <button class="menu-fila" id="btn-tema" type="button" role="switch" aria-checked="true" aria-label="Tema oscuro" title="Tema claro / oscuro (T)">
+            <span class="menu-texto">Tema oscuro</span><span class="conmutador" aria-hidden="true"><i></i></span></button>
+          <button class="menu-fila" id="btn-guia" type="button" title="Guía del alfabeto (G)">
+            <span class="menu-texto">Guía del alfabeto</span>
+            <svg class="flecha-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+          <div class="menu-fila menu-fila-apilada" role="group" aria-labelledby="menu-acc"><span class="menu-texto" id="menu-acc">Accesibilidad</span>
+            <div class="segmentado" role="radiogroup" id="tam-texto" aria-label="Tamaño del texto">
+              <button type="button" role="radio" data-escala="1" aria-checked="true">Normal</button>
+              <button type="button" role="radio" data-escala="1.15" aria-checked="false">Grande</button>
+              <button type="button" role="radio" data-escala="1.3" aria-checked="false">Muy Grande</button>
+            </div>
+          </div>
+        </div>
+        <div class="menu-grupo solo-home">
+          <button class="menu-fila" id="btn-movimiento" type="button" role="switch" aria-checked="false">
+            <span class="menu-texto">Reducir movimiento</span><span class="conmutador" aria-hidden="true"><i></i></span></button>
+          <button class="menu-fila interruptor-voz" id="voz" type="button" data-voz="desactivada" aria-pressed="true" title="Activar o silenciar la voz (al activarla dice «Voz activada»)">
+            <span class="menu-texto" id="voz-texto">Voz</span><span class="conmutador" aria-hidden="true"><i></i></span></button>
+        </div>
       </div>
     </div>
   </header>
   <!-- ================= Vista Home ================= -->
   <main class="vista vista-home" id="vista-home" tabindex="-1">
     <div class="home-contenido">
-      <figure class="banner"><img src="/pagina_dinamica/img/banner-manos.webp" width="960" height="409" alt="TC-LSM: señas de las letras T, C, guion, L, S y M" decoding="async" fetchpriority="high"></figure>
+      <figure class="banner">   <!-- PNG/WebP con alfa real: el de tema claro lleva el texto azul marino y el de tema oscuro, en el color de texto; el tema oculto no se descarga -->
+        <img class="banner-claro" src="/pagina_dinamica/img/banner-manos.webp" width="960" height="409" alt="TC-LSM: señas de las letras T, C, guion, L, S y M" loading="lazy" decoding="async" fetchpriority="high">
+        <img class="banner-oscuro" src="/pagina_dinamica/img/banner-manos-oscuro.webp" width="960" height="409" alt="TC-LSM: señas de las letras T, C, guion, L, S y M" loading="lazy" decoding="async" fetchpriority="high"></figure>
       <div class="home-acciones">
         <button class="btn-home btn-home-primario" id="ir-traducir" type="button" data-vista="traducir"><span class="icono-img icono-traducir" aria-hidden="true"></span>Traducir</button>
         <button class="btn-home btn-home-secundario" id="ir-practica" type="button" data-vista="practica"><span class="icono-img icono-practicar" aria-hidden="true"></span>Practicar</button>
@@ -170,26 +226,16 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Limpiar</span></button>
       <button type="button" class="btn-tono" data-tono="verde" data-accion="LEER" title="Leer en voz alta el texto escrito (L)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>Leer</span></button>
-      <span class="separador" aria-hidden="true"></span>
-      <button type="button" class="btn-tono" data-tono="violeta" data-accion="RECALIBRAR" title="Recalibrar rostro neutro (N)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span>Recalibrar</span></button>
-      <button type="button" class="btn-tono" data-tono="neutro" data-accion="DIAGNOSTICO" title="Diagnóstico (D): muestra tiempos, rasgos y el candidato de las frases">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Diagnóstico</span></button>
       <!-- Solo aparece en Práctica > Frases: guarda tu último movimiento evaluado como muestra de esa frase -->
       <button type="button" class="btn-tono accion-guardar" data-tono="azul" id="guardar-muestra" disabled title="Guarda tu último movimiento evaluado como referencia de esta frase (tecla G)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span>Guardar</span></button>
     </div>
     <!-- ================= Panel (en el móvil: hoja bajo la cámara) ================= -->
     <aside class="panel">
-      <div class="pestanas" role="tablist" aria-label="Modo">
-        <button type="button" role="tab" id="tab-traducir" data-vista="traducir" aria-selected="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg><span>Traducir</span></button>
-        <button type="button" role="tab" id="tab-practica" data-vista="practica" aria-selected="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Práctica</span></button>
-        <button type="button" role="tab" id="tab-guia" class="solo-movil" aria-selected="false" aria-controls="guia" title="Guía del alfabeto (G)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Guía</span></button>
-        <span class="pestana-indicador" aria-hidden="true"></span>
-      </div>
+      <!-- Traducir y Práctica no se alternan desde aquí: se vuelve a Home (←) y se elige. La guía sí queda a mano -->
+      <button type="button" class="panel-guia" id="btn-guia-panel" aria-expanded="false" aria-controls="guia" title="Guía del alfabeto (G)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Guía del alfabeto</span><svg class="flecha-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
       <!-- ---------- Vista: Traducir (en el móvil el anillo #sena flota como HUD sobre el visor) ---------- -->
       <div class="tarjeta sena-tarjeta">
         <section class="sena" id="sena" data-estado="ninguna" data-fase="nada">
@@ -207,23 +253,6 @@
           <span class="rotulo">Cómo se hace</span>
           <p id="como-desc"></p>
           <p class="como-mov" id="como-mov"></p>
-        </div>
-        <div class="velocidad">
-          <span class="rotulo">Velocidad para escribir</span>
-          <div class="segmentado" role="radiogroup" aria-label="Velocidad para escribir" id="velocidad">
-            <button type="button" role="radio" data-segundos="1.5" data-color="azul">Lenta</button>
-            <button type="button" role="radio" data-segundos="1" data-color="violeta">Normal</button>
-            <button type="button" role="radio" data-segundos="0.7" data-color="ambar">Rápida</button>
-          </div>
-          <small id="velocidad-ayuda">Sostén la seña quieta 1 s</small>
-        </div>
-        <!-- Solo motor del navegador: se enciende solo si el equipo da < 8 FPS -->
-        <div class="ajuste" id="ajuste-rendimiento" hidden>
-          <div class="ajuste-texto">
-            <span class="rotulo">Modo rendimiento</span>
-            <small>Equipos lentos: 1 mano, sin rostro y menos carga</small>
-          </div>
-          <button class="interruptor" id="btn-rendimiento" type="button" role="switch" aria-checked="false" aria-label="Modo rendimiento" title="1 mano, sin rostro y la interfaz con aire entre inferencias"><span aria-hidden="true"></span></button>
         </div>
       </div>
       <!-- ---------- Vista: Práctica ---------- -->
@@ -296,36 +325,6 @@
         <div class="retro" id="retro" data-tono="nada" aria-live="polite">
           <div class="retro-fila"><i class="retro-punto"></i><span id="retro-texto">Muestra tu mano a la cámara</span></div>
           <span class="retro-barra"><span id="retro-barra"></span></span>
-        </div>
-      </section>
-      <!-- ---------- Manos (ambas vistas; en el móvil, parte del HUD del visor) ---------- -->
-      <section class="manos" aria-label="Manos detectadas">
-        <div class="mano-mini" id="mini-Izq" data-lado="Izq" data-estado="ninguna">
-          <i class="mini-punto"></i><div class="mini-info"><span class="mini-lado">Izquierda</span><span class="mini-estado">Sin detectar</span></div>
-          <b class="mini-letra">–</b><span class="mini-barra"><span></span></span>
-        </div>
-        <div class="mano-mini" id="mini-Der" data-lado="Der" data-estado="ninguna">
-          <i class="mini-punto"></i><div class="mini-info"><span class="mini-lado">Derecha</span><span class="mini-estado">Sin detectar</span></div>
-          <b class="mini-letra">–</b><span class="mini-barra"><span></span></span>
-        </div>
-      </section>
-      <!-- ---------- Rostro (vista Traducir) ---------- -->
-      <section class="tarjeta rostro" id="rostro" data-modo="SIN_ROSTRO">
-        <div class="rostro-fila">
-          <span class="rostro-icono"><svg viewBox="0 0 24 24" id="rostro-svg" aria-hidden="true"></svg></span>
-          <div class="rostro-info">
-            <span class="rotulo">Rostro</span>
-            <strong id="rostro-titulo">Sin rostro</strong>
-            <span class="rostro-sub" id="rostro-sub">Colócate frente a la cámara</span>
-          </div>
-          <!-- Solo motor del navegador: apagar el Face Landmarker en equipos de gama baja -->
-          <button class="interruptor" id="btn-rostro" type="button" role="switch" aria-checked="true" aria-label="Rastreo facial" hidden><span aria-hidden="true"></span></button>
-        </div>
-        <div class="rostro-carga" id="rostro-carga" hidden><span></span></div>
-        <div class="cejas" id="cejas" hidden>
-          <div class="cejas-cabeza"><span>Cejas</span><b id="cejas-valor">x1.00</b></div>
-          <div class="cejas-medidor"><span id="cejas-barra"></span><i id="cejas-umbral"></i></div>
-          <span class="cabeza" id="cabeza"></span>
         </div>
       </section>
     </aside>

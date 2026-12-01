@@ -18,7 +18,7 @@ powershell -ExecutionPolicy Bypass -File web\pruebas\android.ps1 -Espejo
 
 El script, en orden: busca `adb`, comprueba que haya un equipo autorizado (`adb devices`), hace `adb reverse tcp:8000 tcp:8000`, abre la URL de prueba en el Chrome del celular, abre `chrome://inspect/#devices` en la laptop, lanza `scrcpy` (con `-Espejo`: la pantalla del teléfono en la laptop) y deja corriendo `web\pruebas\servir.py` (servidor sin caché) hasta Ctrl+C. Si no pasa a `-Espejo`, no abre `scrcpy`. Otro puerto: `-Puerto 8001`.
 
-Para ver la consola: en `chrome://inspect/#devices` pulsa **Inspect** bajo la pestaña del celular y abre la pestaña **Console**. Con `?perf=1` sale cada 5 s una línea `[perf]` con FPS y mediana/p95 de manos, rostro y total. Con **D** (o el botón Diagnóstico) la segunda línea del panel dice qué corre: modelo, delegado, manos, entrada, cámara.
+Para ver la consola: en `chrome://inspect/#devices` pulsa **Inspect** bajo la pestaña del celular y abre la pestaña **Console**. Con `?perf=1` sale cada 5 s una línea `[perf]` con FPS y mediana/p95 de manos, rostro y total. Con **D** (o el botón Diagnóstico del engranaje *Avanzado*, en *Calibración y herramientas*) la segunda línea del panel dice qué corre: modelo, delegado, manos, entrada, cámara.
 
 Paso a mano, si no quieres el script: `adb devices` (debe decir `device`), `adb reverse tcp:8000 tcp:8000`, `python web\pruebas\servir.py 8000` y en el celular `http://localhost:8000/pagina_dinamica/index.html?motor=navegador&perf=1` (con `&vista=traducir` entra directo a la cámara, sin pasar por Home).
 

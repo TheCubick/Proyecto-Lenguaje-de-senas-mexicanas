@@ -35,8 +35,9 @@
 .app[data-pantalla="home"] .estado-sis { display: none; }          /* en Home no hay cámara que reportar */
 .fps { font-size: 12.5px; color: var(--tenue); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fps b { color: var(--suave); font-weight: 600; }
+.app[data-fps="oculto"] .fps { display: none; }                   /* de fábrica oculto: se muestra con el interruptor FPS de Avanzado */
 
-/* ================= Menú desplegable (tema, guía, accesibilidad y ajustes) ================= */
+/* ================= Menú desplegable de Home (tema, guía, accesibilidad, movimiento y voz); en Traducir y Práctica es «Avanzado» (ajustes.css) ================= */
 .menu-contenedor { position: relative; flex: none; }
 .menu-fondo { position: fixed; inset: 0; z-index: 29; background: rgba(2, 8, 22, .5); }
 .menu {
@@ -46,9 +47,8 @@
   box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .55); animation: menu-entra .18s var(--salida);
 }
 @keyframes menu-entra { from { opacity: 0; transform: translateY(-6px); } }
-.menu-grupo { display: flex; flex-direction: column; padding: var(--e1) 0; }
-.menu-grupo + .menu-grupo { border-top: 1px solid var(--borde); }
-.menu-titulo { margin: 0; padding: var(--e2) var(--e3) var(--e1); font: 700 12px/1.2 var(--fuente-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--tenue); }
+.menu-grupo { display: flex; flex-direction: column; padding: var(--e1) 0; border-top: 1px solid var(--borde); }   /* un divisor bajo la cabecera y entre grupos */
+.menu-titulo { margin: 0; padding: var(--e2) var(--e3) var(--e1); font: 600 calc(15px * var(--escala))/1.3 var(--fuente-ui); color: var(--texto); }
 .menu-fila {
   display: flex; align-items: center; gap: var(--e3); width: 100%; min-height: 48px; padding: 6px var(--e3);
   border: 0; border-radius: var(--radio-md); background: transparent; color: var(--texto);
@@ -58,10 +58,11 @@ div.menu-fila { justify-content: space-between; }
 button.menu-fila:hover:not(:disabled) { background: var(--superficie-2); border: 0; }
 .menu-fila > svg { width: 22px; height: 22px; flex: none; color: var(--suave); }
 .menu-texto { flex: 1; min-width: 0; }
-.menu-fila .chevron { width: 18px; height: 18px; color: var(--tenue); }
+.menu-fila .flecha-menu { width: 14px; height: 14px; margin-right: 4px; fill: currentColor; stroke: none; color: var(--texto); }   /* ▸ */
 .menu .segmentado { display: flex; flex: 1; }
 .menu .segmentado button { flex: 1; height: var(--toque); padding: 0 6px; font-size: 13px; }
-.menu-fila:has(.segmentado) { padding-top: 2px; padding-bottom: 6px; }
+.menu-fila-apilada { flex-direction: column; align-items: stretch; gap: var(--e2); padding-top: var(--e2); padding-bottom: var(--e2); }
+.menu-fila-apilada .segmentado { flex: none; }
 
 /* Interruptor dibujado dentro de una fila: lo mueve aria-checked / aria-pressed del botón que lo contiene */
 .conmutador {
@@ -77,13 +78,8 @@ button.menu-fila:hover:not(:disabled) { background: var(--superficie-2); border:
 }
 [aria-checked="true"] > .conmutador i, [aria-pressed="true"] > .conmutador i { transform: translateX(18px); background: var(--verde); }
 
-/* Tema: el icono de la fila es el del tema actual */
-[data-theme="dark"] #btn-tema .sol, [data-theme="light"] #btn-tema .luna { display: none; }
-/* Voz: verde = activa, apagada tachada, ámbar = iniciando */
-.interruptor-voz .voz-off, .interruptor-voz[aria-pressed="false"] .voz-on { display: none; }
-.interruptor-voz[aria-pressed="false"] .voz-off { display: block; }
-.interruptor-voz[data-voz="lista"] > svg { color: var(--verde); }
-.interruptor-voz[data-voz="iniciando"] > svg { color: var(--ambar); }
+/* Voz: el interruptor es verde con la voz activa y ámbar mientras inicia */
+.interruptor-voz[data-voz="iniciando"] .conmutador i { background: var(--ambar); }
 .interruptor-voz.sube { animation: sube .5s ease; }
 /* Cámara: Pausar (ámbar) / Iniciar (verde) */
 .btn-motor > svg { fill: currentColor; stroke: none; width: 18px; height: 18px; margin: 0 2px; color: var(--ambar); }

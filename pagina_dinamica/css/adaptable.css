@@ -4,7 +4,7 @@
 /* ================= Escritorio ================= */
 .escenario {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(340px, 27vw, 420px);
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 25vw, 400px);
   grid-template-rows: minmax(0, 1fr) auto;
   gap: 12px 16px;
   min-height: 0;
@@ -20,19 +20,6 @@
   .panel { gap: 10px; }
   .estado-sis { height: 34px; }
   .acciones { padding: 5px; }
-  .anillo { width: clamp(120px, 18vh, 170px); }
-  .letra { font-size: clamp(56px, 8vh, 84px); }
-  .lado-etiqueta { margin-top: 10px; }
-  .estado-texto { margin-top: 6px; font-size: calc(13px * var(--escala)); }
-  .como { margin-top: 10px; padding: 10px 14px; }
-  .como p { font-size: calc(13px * var(--escala)); margin-top: 4px; }
-  .velocidad { margin-top: 10px; padding-top: 10px; gap: 6px; }
-  .mano-mini { padding: 9px 12px 15px; }
-  .rostro { padding: 11px 14px; }
-  .rostro .rotulo { display: none; }
-  .rostro-icono { width: 40px; height: 40px; border-radius: 12px; }
-  .rostro-carga, .cejas { margin-top: 9px; }
-  .cejas { padding-top: 9px; }
   .practica { gap: 10px; padding: 12px 14px; }
   .ref-frente { grid-template-columns: 92px minmax(0, 1fr); }
   .ref-letra { font-size: 40px; }
@@ -49,6 +36,8 @@
   .lienzo { width: min(100%, calc(70vh * var(--ar))); }
   .panel { overflow: visible; }
   .vista-home { overflow: visible; }
+  .como { min-height: 0; }
+  #como[hidden] { display: none !important; }        /* sin columna alta que llenar, el cuadro no reserva sitio */
 }
 
 /* Con dedo (tableta o móvil) los controles de la hoja miden 44 px */
@@ -60,7 +49,7 @@
 
 /* ================= App móvil (≤ 768 px): 100dvh sin scroll de página =================
    Pila: barra superior · visor (con el HUD flotando encima) · texto traducido · barra de acciones · hoja con el contenido.
-   El HUD (anillo y manos) y el chip de FPS salen del flujo y se anclan al visor con las mismas variables de medida; no hay
+   El HUD (el anillo) y el chip de FPS salen del flujo y se anclan al visor con las mismas variables de medida; no hay
    transform ni filter en ningún ancestro, por eso position:absolute cuenta desde .app. */
 @media (max-width: 768px) {
   :root {
@@ -126,9 +115,10 @@
   .gesto-diag { margin: 0; padding: 6px 10px; border-radius: 10px; background: var(--superficie-2); white-space: normal; text-align: left; font-size: 10.5px; }
   :root:has(.panel[data-vista="practica"]) .pantalla-subs { display: none; }    /* Práctica: el avance está en la hoja */
 
-  /* --- HUD translúcido: anillo de progreso y manos, en la esquina superior izquierda del visor (la derecha es del botón de voltear) --- */
+  /* --- HUD translúcido: el anillo de progreso, en la esquina superior izquierda del visor (la derecha es del botón de voltear).
+     Las manos y el rostro están en «Avanzado» (ajustes.css); sobre cada mano sigue su etiqueta (.chip-mano) --- */
   .sena-tarjeta { display: contents; }
-  .sena, .manos {                                      /* sobre el video: siempre colores de tema oscuro */
+  .sena {                                              /* sobre el video: siempre colores de tema oscuro */
     --texto: #e6ebf5; --suave: #b4c0d9; --tenue: #9daaca; --apagado: #5a6a8e; --linea: rgba(166, 190, 255, .22);
     --borde: rgba(255, 255, 255, .13); --superficie-2: #183059; --verde: #34e0a1; --ambar: #ffc247; --azul-claro: #7fd4f5;
     --izq: #7b93ff; --der: #22d3ee; --brillo-verde: rgba(52, 224, 161, .42);
@@ -145,67 +135,35 @@
   .letra.larga { font-size: 10px; letter-spacing: 0; }
   .letra::before { inset: 14%; }
   .lado-etiqueta { display: none; }
-  .manos {
-    position: absolute; z-index: 4; top: calc(var(--y-visor) + 100px); left: calc(var(--lado) + 10px);
-    width: 92px; display: flex; flex-direction: column; gap: 4px;
-  }
-  .panel[data-vista="practica"] .manos { top: calc(var(--y-visor) + 10px); }    /* sin anillo en Práctica */
-  /* Píldora en dos renglones (punto + lado arriba, seña abajo): en 92 px, «Espacio» o «Borrar» en el mismo renglón se encimaban */
-  .mano-mini {
-    grid-template-columns: auto minmax(0, 1fr); column-gap: 6px; row-gap: 1px; padding: 5px 9px 8px; border-radius: 13px;
-    background: var(--vidrio); border: 1px solid rgba(255, 255, 255, .14); box-shadow: none;
-  }
-  .mini-estado { display: none; }
-  .mini-lado { font-size: 10.5px; }
-  .mini-letra { grid-column: 1 / -1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
-  .mini-letra.larga { font-size: 13px; }
-  .mini-barra { left: 9px; right: 9px; bottom: 3px; height: 2px; }
-  /* Con la guía abierta: anillo chico y sin píldoras (las etiquetas sobre cada mano siguen en el video) */
-  body:has(.guia.abierta) .manos { display: none; }
+  /* Con la guía abierta: anillo chico */
   body:has(.guia.abierta) .anillo { width: 50px; }
   body:has(.guia.abierta) .sena { width: 74px; padding: 5px 0; }
 
-  /* --- Barra de acciones: icono con etiqueta debajo; los seis (siete con Guardar) caben en 328 px, cada uno de 44 px o más --- */
-  .acciones { grid-row: 2; flex-wrap: nowrap; justify-content: space-between; gap: 0; padding: 4px; overflow-x: auto; scrollbar-width: none; border-radius: 20px; }
-  .acciones::-webkit-scrollbar { display: none; }
+  /* --- Barra de acciones: icono con etiqueta debajo; los cuatro (cinco con Guardar) llenan el ancho, cada uno de 44 px o más --- */
+  .acciones { grid-row: 2; justify-self: stretch; flex-wrap: nowrap; justify-content: space-between; gap: 0; padding: 4px; border-radius: 20px; }
   .acciones button {
     flex: 1 1 auto; flex-direction: column; gap: 3px; min-width: var(--toque); height: calc(var(--alto-acciones) - 8px); padding: 5px 1px 4px;
-    font-size: 10px; line-height: 1.1; border-radius: 14px; white-space: nowrap;
+    font-size: 12px; line-height: 1.1; border-radius: 14px; white-space: nowrap;
   }
   .acciones .btn-tono, .acciones .btn-tono:hover:not(:disabled) { color: var(--suave); background: transparent; border-color: transparent; }
   .acciones .btn-tono:active:not(:disabled) { background: color-mix(in srgb, var(--c) 18%, transparent); }
-  .acciones button svg { width: 20px; height: 20px; color: var(--c); }
+  .acciones button svg { width: 22px; height: 22px; color: var(--c); }
   .acciones .accion-guardar, .acciones .accion-guardar:hover:not(:disabled) { color: var(--sobre-color); background: var(--primario); border-color: transparent; }
-  .acciones .accion-guardar { order: -1; }              /* primero: en un teléfono angosto la barra se desliza y no debe quedar fuera de vista */
+  .acciones .accion-guardar { order: -1; }              /* primero: en Práctica > Frases es la acción principal */
   .acciones .accion-guardar svg { color: currentColor; }
   .acciones .accion-guardar:disabled { color: var(--tenue); background: var(--superficie-2); }
-  .separador { display: none; }
 
-  /* --- Hoja con el contenido (Traducir o Práctica): se desplaza por dentro, la página no. Las pestañas quedan fijas arriba --- */
+  /* --- Hoja con el contenido (Traducir o Práctica): se desplaza por dentro, la página no. Arriba, el acceso a la guía --- */
   .panel {
-    grid-row: 3; min-height: 0; gap: 10px; padding: 0 12px max(24px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain;
-    scroll-padding: 64px 0 24px; -webkit-overflow-scrolling: touch;     /* arriba, lo que tapan las pestañas fijas */
+    grid-row: 3; min-height: 0; gap: 10px; padding: 12px 12px max(24px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain;
+    scroll-padding: 12px 0 24px; -webkit-overflow-scrolling: touch;
     background: var(--superficie); border: 1px solid var(--borde); border-bottom: 0; border-radius: var(--radio) var(--radio) 0 0; box-shadow: var(--sombra);
   }
   .panel > *, .sena-tarjeta > * { flex-shrink: 0; }                    /* la hoja se desplaza; nada se aplasta para caber */
   .panel .tarjeta { background: var(--superficie-2); box-shadow: none; }
-  .pestanas {
-    position: sticky; top: 0; z-index: 2; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0 -12px; padding: 8px 12px 6px;
-    border: 0; border-radius: 0; box-shadow: none; background: var(--superficie);
-  }
-  .pestanas .solo-movil { display: inline-flex; }
-  .pestanas button { --c: var(--azul-claro); border-radius: 14px; color: var(--tenue); }
-  .pestanas #tab-practica { --c: var(--violeta); }
-  .pestanas #tab-guia { --c: var(--verde); }
-  .pestanas button[aria-selected="true"], .pestanas button[aria-selected="true"]:hover { color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
-  body:has(.guia.abierta) .pestanas button[aria-selected="true"]:not(#tab-guia) { color: var(--tenue); background: transparent; }
-  .pestana-indicador { display: none; }
+  .panel-guia { min-height: var(--toque); margin: 0; border-radius: 14px; box-shadow: none; background: var(--superficie-2); }
   .estado-texto { margin: 0; min-height: 0; font-size: calc(13px * var(--escala)); text-align: center; }
   .como { margin: 0; padding: 10px 14px; }
-  .velocidad { margin: 0; padding: 0; border-top: 0; align-items: stretch; }
-  .ajuste { margin: 0; padding: 10px 14px; border: 1px solid var(--borde); border-radius: 16px; background: var(--superficie-2); }
-  .velocidad .rotulo, .velocidad small { text-align: center; }
-  .rostro { padding: 11px 14px; }
   .practica { padding: 12px; }
   .practica-cabeza { flex-direction: column; align-items: stretch; }
   .segmentado { display: flex; }

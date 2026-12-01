@@ -411,7 +411,7 @@ Tras un gesto de cabeza hay un enfriamiento de 1.2 s y las cejas se ignoran 0.8 
 |---|---|---|
 | **Motor** (hilos de cámara y de proceso) | `camara.py`, `main.py` → `classifier_hands`, `classifier_face`, `traductor`, `voice_engine`, `ui_panel` | Leer la cámara, reconocer manos y rostro, escribir el texto, hablar y serializar el estado con las coordenadas de las manos |
 | **Servidor** | `server.py` (FastAPI + uvicorn) | Abrir y cerrar la cámara, servir los archivos estáticos, transmitir el **estado** por WebSocket (`/ws`) y el **video** por MJPEG (`/video_feed`), y recibir las acciones |
-| **Cliente** | `pagina_dinamica/index.html`, `css/` (11 hojas) y `js/` (26 módulos ES) | Aplicación web dinámica de tres vistas (Home, Traducir, Práctica): mostrar el video, dibujar el esqueleto encima, presentar el estado, ofrecer controles, tema visual, accesibilidad y Modo Práctica |
+| **Cliente** | `pagina_dinamica/index.html`, `css/` (12 hojas) y `js/` (27 módulos ES) | Aplicación web dinámica de tres vistas (Home, Traducir, Práctica): mostrar el video, dibujar el esqueleto encima, presentar el estado, ofrecer controles, tema visual, accesibilidad y Modo Práctica |
 
 **Dos canales separados:**
 - **Estado** por WebSocket: JSON de unos 0.5 KB por fotograma sin manos y 1.6 KB con dos manos.
@@ -529,12 +529,12 @@ Lo que falta medir:
 
 ### 2.6 Frontend web
 
-**Implementado.** Es una aplicación web dinámica (no una página estática) de tres vistas tipo app móvil: *Home*, *Traducir* y *Práctica*. Sin frameworks ni paso de compilación: `index.html`, 11 hojas de estilo y 26 módulos ES nativos, ninguno de más de unas 350 líneas (la decisión de stack está en `CLAUDE.md`). Las únicas dependencias externas son las fuentes *Figtree*, *Bricolage Grotesque* y *JetBrains Mono* de Google Fonts; sin conexión a internet se usa la fuente del sistema (*Segoe UI*).
+**Implementado.** Es una aplicación web dinámica (no una página estática) de tres vistas tipo app móvil: *Home*, *Traducir* y *Práctica*. Sin frameworks ni paso de compilación: `index.html`, 12 hojas de estilo y 27 módulos ES nativos, ninguno de más de unas 350 líneas (la decisión de stack está en `CLAUDE.md`). Las únicas dependencias externas son las fuentes *Figtree*, *Bricolage Grotesque* y *JetBrains Mono* de Google Fonts; sin conexión a internet se usa la fuente del sistema (*Segoe UI*).
 
 | Archivo | Contenido |
 |---|---|
-| `index.html` | Estructura semántica: barra superior (volver, título, estado del motor y menú con tema, guía, accesibilidad y ajustes), vista *Home* (banner, *Traducir*, *Practicar*, historial) y vista de cámara (visor con el texto traducido, barra de acciones, panel con pestañas *Traducir* / *Práctica* / *Guía*, tarjetas de manos y rostro), guía del alfabeto |
-| `css/` | `tokens.css` (color claro y oscuro con contraste AA, retícula de 8 pt), `base`, `componentes`, `home`, `camara`, `texto`, `panel`, `manos_rostro`, `practica`, `guia` y `adaptable` (laptop, tablet y móvil), con CSS Grid, *container queries* y animaciones |
+| `index.html` | Estructura semántica: barra superior (volver, título, estado del motor y un botón que es el menú ☰ en *Home* y el engranaje de *Avanzado* en las vistas de cámara), vista *Home* (banner con transparencia real, *Traducir*, *Practicar*, historial) y vista de cámara (visor con el texto traducido, barra de acciones, panel con el botón *Guía del alfabeto* y la tarjeta de la seña), guía del alfabeto |
+| `css/` | `tokens.css` (color claro y oscuro con contraste AA, retícula de 8 pt), `base`, `componentes`, `home`, `camara`, `texto`, `panel`, `manos_rostro`, `ajustes` (el menú como cajón u hoja de configuración), `practica`, `guia` y `adaptable` (laptop, tablet y móvil), con CSS Grid, *container queries* y animaciones |
 | `js/` | `main_ui.js` orquesta los demás: `conexion` (WebSocket o motor del navegador), `camara_ui` (video MJPEG, frontal / trasera, pausa), `esqueleto`, `bucle` (dibujo y latencia), `estado_ui` (actualización del DOM), `navegacion`, `tema_accesibilidad`, `menu`, `historial`, `teclado` y el Modo Práctica (`practica`, `practica_ref`, `practica_eval`) |
 
 #### 2.6.1 Video y esqueleto
@@ -583,7 +583,7 @@ Todas las lecturas y escrituras están protegidas con `try/catch`: si el navegad
 #### 2.6.5 Accesibilidad y diseño adaptable
 
 - Los subtítulos y la retroalimentación de práctica usan `aria-live="polite"`, para que un lector de pantalla los anuncie.
-- Pestañas con `role="tab"`, interruptor con `role="switch"` y foco visible en todos los controles.
+- Interruptores con `role="switch"`, el menú y *Avanzado* como diálogo con el foco atrapado, y foco visible en todos los controles.
 - Con `prefers-reduced-motion` se desactivan animaciones, confeti y transiciones.
 - Los atajos de teclado se ignoran mientras se escribe en un campo de texto.
 - **Diseño adaptable** según el tamaño de la pantalla:
@@ -622,9 +622,10 @@ Una sola página con cuatro zonas:
 | Zona | Contenido |
 |---|---|
 | **Encabezado** | Marca, estado de la voz (*Voz lista*, *Iniciando voz*, *Sin voz*), interruptor de tema sol/luna, botón de la guía del alfabeto y botón *Detener* |
-| **Cámara** | Indicador *En vivo* y FPS; barra de herramientas (Espacio, Borrar, Limpiar, Recalibrar rostro, Diagnóstico); video en espejo con el esqueleto de cada mano, la **estela** del dedo mientras traza y una **etiqueta flotante por mano** (`Izq · D`, `Der · B`) con su mini barra; diagnóstico superpuesto (tecla `D`) |
+| **Cámara** | Indicador *En vivo* y FPS; barra de acciones (Espacio, Borrar, Limpiar y Leer; *Guardar* solo en Práctica > Frases); video en espejo con el esqueleto de cada mano, la **estela** del dedo mientras traza y una **etiqueta flotante por mano** (`Izq · D`, `Der · B`) con su mini barra; diagnóstico superpuesto (tecla `D`) |
 | **Subtítulos** | Texto acumulado **centrado debajo del video**, en tipografía grande y con cursor parpadeante. Lo último que se agrega entra con un desplazamiento y un fundido breve en verde |
-| **Panel lateral** | Pestañas *Traducir* / *Práctica*; tarjetas de cada mano (seña, estado y progreso); tarjeta *Rostro* (icono y estado, barra de calibración o de pregunta, medidor de cejas contra el umbral y ángulos de cabeceo, giro e inclinación) |
+| **Panel lateral** | Botón *Guía del alfabeto* (no hay pestañas: se cambia de vista volviendo a *Home*); la tarjeta de la seña actual (anillo, estado y *Cómo se hace*) o la de Práctica. En escritorio la tarjeta llena la columna; en el móvil el anillo flota sobre el visor |
+| **Menú y Avanzado** | Un solo botón en la esquina, dos paneles que nunca se ven juntos. En *Home* es ☰ y abre *Menú* (Tema oscuro, Guía del alfabeto, Accesibilidad Normal / Grande / Muy Grande, Reducir movimiento y Voz). En *Traducir* y *Práctica* es el engranaje y abre *Avanzado*: cajón a la derecha en escritorio y hoja desde abajo en el móvil, con velo sutil; se cierra con ×, `Escape` o tocando fuera. Reúne *Velocidad para escribir* (Lenta / Normal / Rápida), *Manos detectadas* (tarjetas de la mano izquierda y la derecha en vivo), *Rostro* (estado, barra de calibración o de pregunta, medidor de cejas contra el umbral y ángulos de cabeceo, giro e inclinación; interruptor del rastreo facial en el motor del navegador), *Calibración y herramientas* (Recalibrar y Diagnóstico), el interruptor *FPS* (muestra u oculta «FPS · ms» en la barra superior; oculto de fábrica y se recuerda), el modo rendimiento y pausar la cámara / apagar. Sus nodos son los mismos de antes: se siguen actualizando con el panel cerrado |
 
 **Pestaña Traducir:** la seña de la **mano principal** dentro de un **anillo de progreso SVG** que representa el hold-to-type, con la mano que la hace, un mensaje de estado (*Mantén la seña quieta · 64 %*, *Registrada*, *Mueve la mano para escribir J*) y la tarjeta *Cómo se hace*, con la descripción, el movimiento o la pista de trazo.
 
@@ -1207,7 +1208,7 @@ Proyecto/
 ├── pagina_dinamica/         # Aplicación web dinámica (la sirve python/server.py; ningún archivo pasa de ~350 líneas)
 │   ├── index.html           # Estructura: barra superior con menú, vista Home y vista de cámara (Traducir y Práctica)
 │   ├── css/                 # tokens, base, componentes, home, camara, texto, panel, manos_rostro, practica, guia, adaptable
-│   ├── js/                  # 26 módulos ES: main_ui (orquestador), conexion, camara_ui, esqueleto, estado_ui, navegacion, practica*, ...
+│   ├── js/                  # 27 módulos ES: main_ui (orquestador), conexion, camara_ui, esqueleto, estado_ui, navegacion, practica*, ...
 │   ├── img/                 # Banner TC-LSM e iconos (WebP optimizados)
 │   └── sw.js, manifest.json # PWA
 ├── datos/

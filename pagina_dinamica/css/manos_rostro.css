@@ -1,4 +1,4 @@
-/* Estado de cada mano (Izq / Der) y tarjeta del rostro (cejas, negar, asentir). En el móvil las manos son parte del HUD del visor. */
+/* Estado de cada mano (Izq / Der) y tarjeta del rostro (cejas, negar, asentir). Viven en el panel de configuración (ajustes.css). */
 
 .manos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: none; }
 .mano-mini {

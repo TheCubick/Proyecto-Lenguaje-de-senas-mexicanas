@@ -43,12 +43,12 @@ export function abrirGuia(abrir) {
   panel.classList.toggle("abierta", abrir);
   panel.setAttribute("aria-hidden", String(!abrir));
   $("guia-fondo").hidden = !abrir;
-  $("tab-guia").setAttribute("aria-selected", String(abrir));         // pestaña Guía de la hoja del móvil
+  $("btn-guia-panel").setAttribute("aria-expanded", String(abrir));    // botón de la guía en el panel de la vista de cámara
 }
 
 export function iniciarGuia() {
   $("btn-guia").addEventListener("click", () => abrirGuia());
-  $("tab-guia").addEventListener("click", () => abrirGuia());
+  $("btn-guia-panel").addEventListener("click", () => abrirGuia());
   $("guia-cerrar").addEventListener("click", () => abrirGuia(false));
   $("guia-fondo").addEventListener("click", () => abrirGuia(false));
 }

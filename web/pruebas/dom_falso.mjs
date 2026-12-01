@@ -94,11 +94,15 @@ export class Elemento {
   }
   querySelector(sel) { return this.querySelectorAll(sel)[0] ?? null; }
   matches(sel) { return sel === ":focus-visible" ? false : this.encaja(sel.trim().split(/\s+/).map(parteSelector)); }
+  closest(sel) { for (let e = this; e; e = e.padre) if (e.matches(sel)) return e; return null; }
+  contains(otro) { for (let e = otro; e; e = e.padre) if (e === this) return true; return false; }
   addEventListener(tipo, f) { (this.oyentes[tipo] ??= []).push(f); }
   removeEventListener(tipo, f) { this.oyentes[tipo] = (this.oyentes[tipo] ?? []).filter((x) => x !== f); }
   dispatchEvent(ev) { ev.target ??= this; for (const f of this.oyentes[ev.type] ?? []) f(ev); return true; }
   click() { if (!this.disabled) this.dispatchEvent({ type: "click", target: this, preventDefault() {}, stopPropagation() {} }); }
-  focus() { Elemento.enfocado = this; } blur() {} scrollTo() {} pause() {}      // enfocado: el último que recibió el foco
+  focus() { Elemento.enfocado = this; Elemento.alEnfocar?.(this); }             // enfocado: el que tiene el foco; alEnfocar: el aviso focusin
+  blur() { if (Elemento.enfocado === this) Elemento.enfocado = null; }
+  scrollTo() {} pause() {}
   async play() {}
   getBoundingClientRect() { return { left: 0, top: 0, width: 100, height: 100, right: 100, bottom: 100 }; }
   getContext() { return (this.ctx ??= contexto2D()); }
@@ -136,7 +140,7 @@ export function crearDocumento(html) {
   const cache = new Map();
   const enArbol = (e) => { while (e.padre) e = e.padre; return e === raiz; };
   const oyentes = {};
-  return {
+  const doc = {
     raiz, hidden: false,
     documentElement: raiz.querySelector("html"), body: raiz.querySelector("body"),
     getElementById(id) {
@@ -154,4 +158,6 @@ export function crearDocumento(html) {
     addEventListener(tipo, f) { (oyentes[tipo] ??= []).push(f); },
     dispatchEvent(ev) { for (const f of oyentes[ev.type] ?? []) f(ev); },
   };
+  Elemento.alEnfocar = (el) => doc.dispatchEvent({ type: "focusin", target: el });    // como el navegador: focus() avisa a quien escucha focusin
+  return doc;
 }

@@ -57,6 +57,10 @@ const faltanArchivos = [...html.matchAll(/(?:href|src)="(\/pagina_dinamica\/[^"?
 comprobar(!faltanArchivos.length, "todos los href / src de index.html existen", faltanArchivos.join(", "));
 const enlazadas = [...html.matchAll(/href="\/pagina_dinamica\/css\/([^"]+)"/g)].map((m) => m[1]);
 comprobar(hojas.every((h) => enlazadas.includes(h)) && enlazadas.every((h) => hojas.includes(h)), "index.html enlaza cada hoja de css/ y solo esas", hojas.filter((h) => !enlazadas.includes(h)).join(", "));
+// un botón con solo icono necesita aria-label; uno con texto, ese texto
+const botones = [...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)];
+const sinNombre = botones.filter(([, atr, dentro]) => !/aria-label="[^"]+"/.test(atr) && !dentro.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "").trim());
+comprobar(!sinNombre.length, `todo <button> de index.html tiene nombre accesible: texto o aria-label (${botones.length})`, sinNombre.map(([, atr]) => atr.trim().slice(0, 60)).join(" | "));
 const manifiesto = JSON.parse(leer("pagina_dinamica/manifest.json"));
 comprobar(manifiesto.icons.every((i) => existsSync(new URL(i.src.slice(1), raiz))), "los íconos del manifest.json existen");
 

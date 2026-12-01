@@ -43,11 +43,11 @@ node web/pruebas/contraste.mjs
 
 ## 3. Reglas que no se rompen
 
-- NO abrir navegadores headless ni pruebas automáticas de UI (Playwright, Chrome DevTools, etc.): el sistema los bloquea y la sesión se cuelga. Solo se escriben archivos; el usuario prueba en su navegador o teléfono. Excepción: solo si el pedido lo autoriza de forma explícita.
+- Navegador: permitido solo con el MCP Playwright y con las salvaguardas de `CLAUDE.md` (servidor de prueba sin cámara en puerto aparte, tiempos límite, `browser_close` y puerto liberado al terminar). Nada de `chrome --headless` ni Chrome DevTools MCP. Si se traba o el sistema bloquea, parar y avisar. Lo que exige un teléfono real sigue siendo NO verificado.
 - NO mover umbrales a ciegas. Cada umbral tiene junto a su comentario el rango medido; cambiarlo exige medición real (sesión guiada, calibración separada de la prueba, código congelado antes de medir).
 - NO hacer commit ni `npx vercel --prod` si el usuario no lo pidió.
 - Lo que no se pudo verificar sin dispositivo (cámara, GPU, Service Worker, espejo de la trasera) se reporta como NO verificado, no como hecho.
 
 ## Cómo reportar
 
-Una línea por comprobación con su resultado real, por ejemplo: `pyflakes: sin avisos · node --check: 41 archivos OK · humo: OK · paridad: 1975 y 2001 fotogramas, 0 diferencias · interfaz: estática sin fallas, 69 comprobaciones OK · contraste: 88 pares OK`. Lo que falló o no se corrió, al principio.
+Una línea por comprobación con su resultado real, por ejemplo: `pyflakes: sin avisos · node --check: 42 archivos OK · humo: OK · paridad: 1975 y 2001 fotogramas, 0 diferencias · interfaz: estática sin fallas, 93 comprobaciones OK · contraste: 88 pares OK`. Lo que falló o no se corrió, al principio.

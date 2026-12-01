@@ -23,7 +23,7 @@ function destellar(accion) {
 
 export function iniciarTeclado() {
   for (const b of document.querySelectorAll("[data-accion]")) {
-    b.addEventListener("click", () => { ejecutar(b.dataset.accion); b.blur(); });
+    b.addEventListener("click", () => { ejecutar(b.dataset.accion); if (!b.closest("#menu")) b.blur(); });   // en el panel de configuración el foco se queda
   }
   document.addEventListener("keydown", (ev) => {
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;

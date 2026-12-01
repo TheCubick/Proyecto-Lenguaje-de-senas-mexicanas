@@ -7,7 +7,7 @@ import { TITULOS } from "./constantes.js";
 import { cambiarModo, elegirLetra, centrarLetra, sincronizarGesto } from "./practica.js";
 import { actualizarReferencia, mostrarDemo } from "./practica_ref.js";
 import { abrirGuia } from "./guia.js";
-import { cerrarMenu } from "./menu.js";
+import { cerrarMenu, nombrarMenu } from "./menu.js";
 import { reanudarCamara, pausarCamara } from "./camara_ui.js";
 import { guardarTextoActual } from "./historial.js";
 
@@ -31,13 +31,11 @@ function mostrarVista(vista) {
   poner($("titulo-vista"), TITULOS[vista]);
   abrirGuia(false);                                  // elegir otra vista cierra la hoja de la guía
   cerrarMenu();
+  nombrarMenu(enCamara);                             // ☰ «Menú» en Home; engranaje «Avanzado» en las vistas de cámara
   practica.activa = vista === "practica";
   if (enCamara) {
-    $("tab-traducir").setAttribute("aria-selected", String(!practica.activa));
-    $("tab-practica").setAttribute("aria-selected", String(practica.activa));
     document.querySelector(".panel").dataset.vista = vista;
     $("sena").hidden = practica.activa;
-    $("rostro").hidden = practica.activa;
     $("practica").hidden = !practica.activa;
     $("tarjeta-video").classList.remove("coincide");
     if (practica.activa) { actualizarReferencia(); centrarLetra(); } else mostrarDemo(null);
@@ -55,7 +53,7 @@ export function cambiarVista(vista, desdeHistorial = false) {
   const anterior = S.pantalla;
   mostrarVista(vista);
   // Al entrar o salir de Home la lectura (teclado o lector de pantalla) empieza por el título de la vista nueva: el botón
-  // que se tocó ya no está a la vista. Entre Traducir y Práctica el foco se queda en la pestaña
+  // que se tocó ya no está a la vista. Traducir y Práctica no se alternan entre sí: siempre se pasa por Home (←)
   if (anterior === "home" || vista === "home") $("titulo-vista").focus({ preventScroll: true });
   if (!desdeHistorial && typeof history !== "undefined") {
     if (anterior === "home" && vista !== "home") history.pushState({ vista }, "", urlDe(vista));
