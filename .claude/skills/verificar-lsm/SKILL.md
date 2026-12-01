@@ -50,4 +50,4 @@ node web/pruebas/contraste.mjs
 
 ## Cómo reportar
 
-Una línea por comprobación con su resultado real, por ejemplo: `pyflakes: sin avisos · node --check: 42 archivos OK · humo: OK · paridad: 1975 y 2001 fotogramas, 0 diferencias · interfaz: estática sin fallas, 93 comprobaciones OK · contraste: 88 pares OK`. Lo que falló o no se corrió, al principio.
+Una línea por comprobación con su resultado real, por ejemplo: `pyflakes: sin avisos · node --check: 42 archivos OK · humo: OK · paridad: 1975 y 2001 fotogramas, 0 diferencias · interfaz: estática sin fallas, 100 comprobaciones OK · contraste: 88 pares OK`. Lo que falló o no se corrió, al principio.

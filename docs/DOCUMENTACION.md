@@ -533,9 +533,9 @@ Lo que falta medir:
 
 | Archivo | Contenido |
 |---|---|
-| `index.html` | Estructura semántica: barra superior (volver, título, estado del motor y un botón que es el menú ☰ en *Home* y el engranaje de *Avanzado* en las vistas de cámara), vista *Home* (banner con transparencia real, *Traducir*, *Practicar*, historial) y vista de cámara (visor con el texto traducido, barra de acciones, panel con el botón *Guía del alfabeto* y la tarjeta de la seña), guía del alfabeto |
+| `index.html` | Estructura semántica: barra superior (volver, título, estado del motor y un botón que es el menú ☰ en *Home* y el engranaje de *Avanzado* en las vistas de cámara), vista *Home* (banner con transparencia real, *Traducir*, *Practicar*, historial) y vista de cámara (visor con el texto traducido, barra de acciones solo en *Traducir*, panel con el botón *Guía del alfabeto* y la tarjeta de la seña), guía del alfabeto |
 | `css/` | `tokens.css` (color claro y oscuro con contraste AA, retícula de 8 pt), `base`, `componentes`, `home`, `camara`, `texto`, `panel`, `manos_rostro`, `ajustes` (el menú como cajón u hoja de configuración), `practica`, `guia` y `adaptable` (laptop, tablet y móvil), con CSS Grid, *container queries* y animaciones |
-| `js/` | `main_ui.js` orquesta los demás: `conexion` (WebSocket o motor del navegador), `camara_ui` (video MJPEG, frontal / trasera, pausa), `esqueleto`, `bucle` (dibujo y latencia), `estado_ui` (actualización del DOM), `navegacion`, `tema_accesibilidad`, `menu`, `historial`, `teclado` y el Modo Práctica (`practica`, `practica_ref`, `practica_eval`) |
+| `js/` | `main_ui.js` orquesta los demás: `conexion` (WebSocket o motor del navegador), `camara_ui` (video MJPEG, frontal / trasera, pausa), `esqueleto`, `bucle` (dibujo y latencia), `estado_ui` (actualización del DOM), `navegacion`, `tema_accesibilidad`, `menu`, `fps_ui`, `historial` (entradas que se abren, se copian, se leen en voz alta y se borran una a una), `teclado` y el Modo Práctica (`practica`, `practica_ref`, `practica_eval`) |
 
 #### 2.6.1 Video y esqueleto
 

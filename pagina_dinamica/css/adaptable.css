@@ -72,6 +72,7 @@
     --alto-visor: var(--visor-amplio);
   }
   :root:has(.panel[data-vista="practica"]) { --bloque-texto: 0px; --alto-visor: var(--visor-compacto); }
+  :root:has(.app[data-pantalla="practica"]):not(:has(#selector-gestos:not([hidden]))) { --alto-acciones: 0px; }   /* sin barra de acciones en Práctica (salvo Guardar, en Frases) */
   :root:has(.guia.abierta) { --alto-visor: var(--visor-compacto); }
   html, body { overscroll-behavior: none; }
   body { overflow: hidden; }
@@ -155,7 +156,7 @@
 
   /* --- Hoja con el contenido (Traducir o Práctica): se desplaza por dentro, la página no. Arriba, el acceso a la guía --- */
   .panel {
-    grid-row: 3; min-height: 0; gap: 10px; padding: 12px 12px max(24px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain;
+    grid-row: 3; min-height: 0; gap: 10px; padding: 12px 12px calc(28px + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain;
     scroll-padding: 12px 0 24px; -webkit-overflow-scrolling: touch;
     background: var(--superficie); border: 1px solid var(--borde); border-bottom: 0; border-radius: var(--radio) var(--radio) 0 0; box-shadow: var(--sombra);
   }

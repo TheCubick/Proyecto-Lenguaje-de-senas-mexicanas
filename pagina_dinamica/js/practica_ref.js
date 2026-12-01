@@ -1,4 +1,4 @@
-// Tarjeta de referencia del Modo Práctica: la pose animada de la seña (versión web), el clip de demostración (Python),
+// Tarjeta de referencia del Modo Práctica: el clip de demostración (los dos motores), la pose animada si la seña no tiene clip,
 // la descripción de la letra o frase y las fichas de la palabra que se deletrea.
 import { $, poner, atributo, nombreSena, textoGesto } from "./util.js";
 import { S, practica, bus, objetivo } from "./estado.js";
@@ -73,12 +73,15 @@ function dibujarPose() {
   if (n > 1) rafPose = requestAnimationFrame(dibujarPose);
 }
 
-// Demostración: clip del video original de la seña (ui_panel.demostraciones), en bucle entre inicio y fin
+// Demostración: clip de la seña en bucle. Python: tramo del video original (ui_panel.demostraciones, entre inicio y fin); web: clip
+// chico de pagina_dinamica/video/ (python/exportar_clips.py, ya cortado)
 export function mostrarDemo(clave) {
   mostrarPose(clave);
   const d = practica.activa && clave ? S.demos[clave] : null;
   $("ref-demo").hidden = !d;
   $("ref-frente").classList.toggle("con-demo", !!d);
+  $("ref-frente").classList.toggle("demo-cuadrado", !!d?.cuadrado);        // clip de la versión web: 320 x 320, junto al texto
+  $("ref-demo").classList.toggle("cuadrado", !!d?.cuadrado);
   if (!d) {
     demo.pause();
     demoActual = null;
@@ -88,6 +91,7 @@ export function mostrarDemo(clave) {
   demoActual = d;
   if (demo.getAttribute("src") !== d.url) demo.src = d.url;   // mismo video (alfabeto): solo se salta al tramo
   if (demo.readyState >= 1) demo.currentTime = d.inicio;
+  demo.muted = true;                                          // iOS Safari solo reproduce solo, dentro de la tarjeta, un video mudo
   demo.play().catch(() => { /* el navegador puede bloquear la reproducción hasta que haya un clic */ });
 }
 

@@ -68,3 +68,6 @@
 /* «Guardar» solo existe en Práctica > Frases (ahí guarda tu último movimiento como muestra) */
 .acciones .accion-guardar { display: none; }
 .app:has(#practica:not([hidden]) #selector-gestos:not([hidden])) .acciones .accion-guardar { display: inline-flex; }
+/* Práctica no escribe texto: Espacio, Borrar, Limpiar y Leer son de Traducir. En Frases queda solo Guardar; sin él, la barra se va y el espacio es de la tarjeta */
+.app[data-pantalla="practica"] .acciones .btn-tono:not(.accion-guardar) { display: none; }
+.app[data-pantalla="practica"]:not(:has(#selector-gestos:not([hidden]))) .acciones { display: none; }

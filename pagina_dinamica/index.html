@@ -170,7 +170,7 @@
         <div class="historial-cuerpo" id="historial-cuerpo" hidden>
           <ul class="historial-lista" id="historial-lista"></ul>
           <p class="historial-vacio" id="historial-vacio">Aún no hay traducciones guardadas. Se guardan al limpiar el texto o al volver al inicio.</p>
-          <div class="historial-pie"><span id="historial-ayuda" role="status">Toca una para copiarla.</span><button type="button" id="historial-borrar">Borrar historial</button></div>
+          <div class="historial-pie"><span id="historial-ayuda" role="status">Toca una para abrirla.</span><button type="button" id="historial-borrar">Borrar historial</button></div>
         </div>
       </section>
     </div>
@@ -294,9 +294,9 @@
         <div class="ref" id="ref">
           <div class="ref-interior">
             <div class="ref-cara ref-frente" id="ref-frente">
-              <!-- Demostración: clip del video original (ui_panel.demostraciones); se repite en bucle -->
+              <!-- Demostración: clip de la seña en bucle. iOS Safari lo reproduce en la tarjeta (sin pantalla completa) solo con autoplay loop muted playsinline -->
               <div class="ref-demo" id="ref-demo" hidden>
-                <video id="demo-video" muted playsinline preload="metadata" aria-label="Demostración de la seña"></video>
+                <video id="demo-video" autoplay loop muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Demostración de la seña"></video>
                 <span class="demo-etiqueta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>Cómo se hace</span>
                 <button type="button" class="demo-lento" id="demo-lento" aria-pressed="false" title="Ver la demostración a media velocidad">0.5×</button>
               </div>

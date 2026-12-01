@@ -6,15 +6,15 @@
   tolera paridad.mjs). 2.0 MB en vez de los 4.1 MB de float32; float16 (error 2e-3) rozaba esa tolerancia.
 - plantillas.json: etiqueta de cada plantilla (en el orden del .bin), las medidas, las escalas del int16 y `version`
   (la hora de la exportación): el navegador pide `plantillas.bin?v=<version>` y pagina_dinamica/sw.js lo guarda sin caducar.
-- config.json: lo que server.py manda al conectar (ui_panel.config_web) sin las demostraciones (los videos no se
-  publican).
+- config.json: lo que server.py manda al conectar (ui_panel.config_web); las demostraciones son los clips chicos de
+  pagina_dinamica/video/ (exportar_clips.py), no los videos originales.
 - hand_landmarker_lite.task: modelo ligero de manos para el móvil (web/motor/motor.js). Un .task es un zip sin
   comprimir con hand_detector.tflite + hand_landmarks_detector.tflite; el oficial de Google (solo hay completo) es
   palm_detection_full + hand_landmark_full del MediaPipe de Python, idénticos salvo las fechas del zip interno. Este
   lleva hand_landmark_lite; el detector sigue completo porque palm_detection_lite no trae la metadata de
   normalización que exige MediaPipe Tasks.
-- poses.json: la pose de cada letra para la tarjeta de Práctica (exportar_poses): la web no publica los videos de
-  demostración, así que sin esto la tarjeta mostraba solo el ícono de relleno.
+- poses.json: la pose de cada letra para la tarjeta de Práctica (exportar_poses): es el respaldo de la letra que no tenga
+  clip en pagina_dinamica/video/.
 
 Correr después de cambiar el dataset:  .\\venv\\Scripts\\python.exe python\\exportar_web.py   (--poses: solo las poses)
 """
@@ -30,6 +30,7 @@ import numpy as np
 from mediapipe.python.solutions import hands as mp_hands   # = mediapipe.solutions.hands (ruta real, para Pylance)
 
 from classifier_hands import MAX_MANOS, MODELO_MANOS, detectar_manos, dist, escala_mano
+from exportar_clips import demos_web
 from gestos import descriptor
 from ui_panel import DEMOS, config_web
 from video_extractor import RAIZ, VENTANA, VIDEOS, cargar_dataset, ruta_video
@@ -162,7 +163,7 @@ def exportar(destino=DESTINO):
             "etiquetas": [str(e) for e in y]}
     (destino / "plantillas.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
     cfg = config_web()
-    cfg["demos"] = {}
+    cfg["demos"] = demos_web()                   # clips de pagina_dinamica/video/ (python/exportar_clips.py); sin ellos, {}
     (destino / "config.json").write_text(json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
     print(f"{len(banco)} plantillas ({len(set(y.tolist()))} etiquetas) -> {destino} "
           f"({(destino / 'plantillas.bin').stat().st_size / 1e6:.1f} MB)")

@@ -95,6 +95,10 @@
 .ref-frente { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; padding: 12px; align-items: center; }
 .ref-frente.con-demo { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .ref-frente.con-demo .ref-imagen { display: none; }
+/* Clip cuadrado (versión web): junto al texto, como la pose. Sin etiqueta encima: la mano queda libre; solo el botón 0.5× en la esquina del cuerpo */
+.ref-frente.demo-cuadrado { grid-template-columns: 148px minmax(0, 1fr); gap: 14px; }
+.ref-demo.cuadrado { aspect-ratio: 1; }
+.ref-demo.cuadrado .demo-etiqueta { display: none; }
 .ref-demo { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radio-md); overflow: hidden; background: #000; box-shadow: 0 0 0 1px var(--borde-fuerte); }
 .ref-demo video { width: 100%; height: 100%; object-fit: contain; display: block; }
 .demo-etiqueta {
@@ -116,14 +120,15 @@
 .ref-imagen svg { width: 62px; height: 62px; stroke-width: 1.4; opacity: .2; }
 .ref-letra { position: absolute; inset: 0; display: grid; place-items: center; font: 800 48px/1 var(--fuente-display); color: var(--texto); letter-spacing: -.03em; }
 .ref-letra[data-largo] { inset: 10px 10px auto; display: block; font-size: 12.5px; line-height: 1.3; font-weight: 700; letter-spacing: 0; text-align: left; }
-.ref-imagen small { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-size: 10.5px; color: var(--tenue); }
-/* Pose dibujada (versión web, sin video de demostración): la mano ocupa el cuadro; la letra pasa a la esquina */
-.ref-pose { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.ref-frente.con-pose .ref-imagen { border-style: solid; }
+.ref-imagen small { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; font-size: 10.5px; color: var(--tenue); }
+/* Pose dibujada (sin clip de demostración): la letra va arriba a la izquierda y «Así se ve en tu cámara» abajo; el lienzo queda entre
+   las dos franjas (más alto que ancho) para que ni la mano ni los puntos las toquen */
+.ref-pose { position: absolute; inset: 24px 0 20px; width: 100%; height: calc(100% - 44px); display: block; }
+.ref-frente.con-pose .ref-imagen { aspect-ratio: 4 / 5; border-style: solid; }
 .ref-frente.con-pose .ref-imagen svg { display: none; }
 .ref-frente.con-pose .ref-letra { inset: 6px auto auto 9px; display: block; font-size: 17px; }
 .ref-frente.con-pose .ref-letra[data-largo] { inset: 6px 8px auto; font-size: 11px; }
-.ref-frente.con-pose .ref-imagen small { bottom: 4px; font-size: 9.5px; }
+.ref-frente.con-pose .ref-imagen small { bottom: 4px; font-size: 9.5px; line-height: 1.2; }
 .ref-texto { display: flex; flex-direction: column; min-width: 0; }
 .ref-tipo {
   align-self: flex-start; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;

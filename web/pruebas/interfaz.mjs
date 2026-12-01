@@ -114,16 +114,30 @@ comprobar(Elemento.enfocado?.id === "titulo-vista", "al salir de Home el foco pa
 comprobar(await esperar(() => S.socket?.activo), "el motor carga y abre la cámara al entrar", `abiertas=${camara.abiertas}`);
 comprobar(camara.abiertas === abiertasAntes + 1, "la cámara pausada se reabre al entrar (INICIAR)");
 comprobar(S.claves.length > 20 && $("tira").children.length === S.claves.length && $("guia-lista").children.length === S.claves.length, `la guía y la tira se arman con la configuración (${S.claves.length} señas)`);
+const demos = S.demos, claves = Object.keys(demos);
+const video = $("demo-video"), sinClip = [];
+for (const b of $("tira").children) {
+  b.click();
+  const d = demos[b.dataset.clave];
+  if (d && (video.getAttribute("src") !== d.url || $("ref-demo").hidden || !$("ref-pose").hidden || !$("ref-demo").classList.contains("cuadrado"))) sinClip.push(b.dataset.clave);
+}
+comprobar(claves.length === 27 && !sinClip.length, `las ${claves.length} letras con clip lo muestran en la tarjeta (cuadrado, sin la pose encima)`, sinClip.join(" "));
+comprobar(["autoplay", "loop", "muted", "playsinline"].every((a) => video.hasAttribute(a)) && video.muted === true, "el video de referencia lleva autoplay loop muted playsinline (iOS Safari lo reproduce dentro de la tarjeta)");
+S.demos = {};                                              // sin clip: el respaldo es la pose animada
 const conPose = S.claves.filter((c) => S.poses[c]), animadas = conPose.filter((c) => S.poses[c].cuadros.length > 1);
 let sinPintar = [];
 for (const b of $("tira").children) {
   b.click();
-  if (S.poses[b.dataset.clave] && (S.poseActual !== S.poses[b.dataset.clave] || $("ref-pose").hidden)) sinPintar.push(b.dataset.clave);
+  if (S.poses[b.dataset.clave] && (S.poseActual !== S.poses[b.dataset.clave] || $("ref-pose").hidden || !$("ref-demo").hidden)) sinPintar.push(b.dataset.clave);
 }
-comprobar(conPose.length === 27 && !sinPintar.length, `las ${conPose.length} poses del alfabeto se muestran en la tarjeta`, sinPintar.join(" "));
+comprobar(conPose.length === 27 && !sinPintar.length, `sin clip, las ${conPose.length} poses del alfabeto se dibujan en la tarjeta (respaldo)`, sinPintar.join(" "));
 comprobar(["J", "K", "Ñ", "Q", "X", "Z"].every((l) => animadas.includes(l)), `poses animadas con varios cuadros: ${animadas.join(" ")}`);
 $("tira").children.find((b) => b.dataset.clave === "A").click();
 comprobar(practica.letra === "A" && S.poseActual === S.poses.A, "elegir A en la tira deja su pose");
+S.demos = demos;
+$("tira").children.find((b) => b.dataset.clave === "B").click();
+$("tira").children.find((b) => b.dataset.clave === "A").click();
+comprobar(video.getAttribute("src") === demos.A.url && $("ref-pose").hidden && S.poseActual === null, "con clip vuelve a verse el video y la pose se quita");
 await avanzar(400, () => practica.aciertos >= 1);
 comprobar(!S.pausado && practica.aciertos === 1 && practica.dominadas.has("A") && $("aciertos").textContent === "1" && $("racha").textContent === "1", "hacer la A suma un acierto y una racha");
 comprobar($("ref").classList.contains("volteada"), "la tarjeta de referencia gira al acertar");
@@ -202,9 +216,27 @@ comprobar(await esperar(() => S.pausado && !S.socket.activo), "al volver a Home 
 comprobar(camara.cerradas >= camara.abiertas - 1 && camara.cerradas >= 1, `la cámara se suelta (abiertas ${camara.abiertas}, cerradas ${camara.cerradas})`);
 $("btn-historial").click();
 comprobar(!$("historial-cuerpo").hidden && $("historial-lista").children.length === 1 && $("historial-titulo").textContent === "Historial · 1" && $("btn-historial").getAttribute("aria-expanded") === "true", "el historial de Home lista lo guardado");
-$("historial-lista").children[0].children[0].click();
+$("historial-lista").children[0].querySelector(".historial-item").click();
+let abierta = $("historial-lista").children[0];
+comprobar(abierta.querySelector(".historial-item").getAttribute("aria-expanded") === "true" && abierta.querySelectorAll(".historial-acciones button").length === 2 && Elemento.enfocado?.className === "historial-item",
+  "tocar una entrada la abre (Copiar y Leer) y el foco se queda en ella");
+const [bCopiar, bLeer] = abierta.querySelectorAll(".historial-acciones button");
+bCopiar.click();
 await tick();
-comprobar(copiado === finalPython.trim(), "tocar una entrada del historial la copia");
+comprobar(copiado === finalPython.trim(), "Copiar copia el texto de la entrada");
+const dicho = [];
+globalThis.speechSynthesis = { cancel() {}, speak: (u) => dicho.push(`${u.text}|${u.lang}`) };
+globalThis.SpeechSynthesisUtterance = class { constructor(texto) { this.text = texto; } };
+bLeer.click();
+comprobar(dicho.length === 1 && dicho[0] === `${finalPython.trim().replaceAll("_", " ")}|es-MX`, "Leer en voz alta la dice con la voz del navegador, en es-MX");
+almacen.set("lsm-historial", JSON.stringify([{ t: "hola", f: 1 }, { t: "adiós", f: 2 }]));
+$("btn-historial").click();
+$("btn-historial").click();
+comprobar($("historial-lista").children.length === 2 && $("historial-lista").children.every((li) => /^Borrar esta traducción: /.test(li.querySelector(".historial-quitar").getAttribute("aria-label"))),
+  "cada entrada tiene su botón de borrar con nombre accesible");
+$("historial-lista").children[0].querySelector(".historial-quitar").click();
+const quedan = JSON.parse(almacen.get("lsm-historial"));
+comprobar(quedan.length === 1 && quedan[0].t === "adiós" && $("historial-lista").children.length === 1 && Elemento.enfocado?.className === "historial-item", "borrar una entrada la quita sin pedir confirmación y deja el foco en la siguiente");
 $("historial-borrar").click();
 comprobar($("historial-lista").children.length === 1 && $("historial-borrar").classList.contains("confirmar"), "Borrar historial pide confirmación: el primer toque no borra");
 $("historial-borrar").click();

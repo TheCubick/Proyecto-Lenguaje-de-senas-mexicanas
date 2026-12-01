@@ -1,0 +1,110 @@
+{
+ "A": {
+  "archivo": "a.mp4",
+  "fin": 3.08
+ },
+ "B": {
+  "archivo": "b.mp4",
+  "fin": 3.29
+ },
+ "C": {
+  "archivo": "c.mp4",
+  "fin": 2.79
+ },
+ "D": {
+  "archivo": "d.mp4",
+  "fin": 3.58
+ },
+ "E": {
+  "archivo": "e.mp4",
+  "fin": 2.92
+ },
+ "F": {
+  "archivo": "f.mp4",
+  "fin": 3.5
+ },
+ "G": {
+  "archivo": "g.mp4",
+  "fin": 3.0
+ },
+ "H": {
+  "archivo": "h.mp4",
+  "fin": 3.21
+ },
+ "I": {
+  "archivo": "i.mp4",
+  "fin": 3.29
+ },
+ "J": {
+  "archivo": "j.mp4",
+  "fin": 3.21
+ },
+ "K": {
+  "archivo": "k.mp4",
+  "fin": 2.79
+ },
+ "L": {
+  "archivo": "l.mp4",
+  "fin": 3.21
+ },
+ "M": {
+  "archivo": "m.mp4",
+  "fin": 2.92
+ },
+ "N": {
+  "archivo": "n.mp4",
+  "fin": 3.29
+ },
+ "Ñ": {
+  "archivo": "enie.mp4",
+  "fin": 3.42
+ },
+ "O": {
+  "archivo": "o.mp4",
+  "fin": 3.08
+ },
+ "P": {
+  "archivo": "p.mp4",
+  "fin": 3.5
+ },
+ "Q": {
+  "archivo": "q.mp4",
+  "fin": 2.92
+ },
+ "R": {
+  "archivo": "r.mp4",
+  "fin": 3.21
+ },
+ "S": {
+  "archivo": "s.mp4",
+  "fin": 3.29
+ },
+ "T": {
+  "archivo": "t.mp4",
+  "fin": 3.0
+ },
+ "U": {
+  "archivo": "u.mp4",
+  "fin": 3.21
+ },
+ "V": {
+  "archivo": "v.mp4",
+  "fin": 3.08
+ },
+ "W": {
+  "archivo": "w.mp4",
+  "fin": 3.0
+ },
+ "X": {
+  "archivo": "x.mp4",
+  "fin": 3.0
+ },
+ "Y": {
+  "archivo": "y.mp4",
+  "fin": 3.29
+ },
+ "Z": {
+  "archivo": "z.mp4",
+  "fin": 3.5
+ }
+}

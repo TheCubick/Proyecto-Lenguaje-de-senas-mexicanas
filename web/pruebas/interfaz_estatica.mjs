@@ -2,7 +2,7 @@
 // rediseñar: ids que el JS pide y no existen, imports que faltan o sobran, propiedades de S o de practica mal escritas,
 // variables de CSS sin definir, archivos referenciados que no están y archivos demasiado largos.
 // Uso (desde la raíz): node web/pruebas/interfaz_estatica.mjs
-import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 
 const raiz = new URL("../../", import.meta.url);
 const leer = (p) => readFileSync(new URL(p, raiz), "utf8");
@@ -134,6 +134,12 @@ const idsEnCss = new Set();
 for (const t of Object.values(estilos)) for (const m of t.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/#([a-z][\w-]*)(?=[\s,.{:>[)+~]|$)/gi)) if (!/^[0-9a-f]{3,8}$/i.test(m[1])) idsEnCss.add(m[1]);
 const cssSinId = [...idsEnCss].filter((x) => !ids.includes(x));
 comprobar(!cssSinId.length, `los #id de las hojas existen en index.html (${idsEnCss.size})`, cssSinId.join(", "));
+
+// Clips de referencia de Práctica (versión web, python/exportar_clips.py): los de config.json existen y pesan poco para el celular y el despliegue
+const demosWeb = Object.values(JSON.parse(leer("web/datos/config.json")).demos ?? {});
+const pesos = demosWeb.map((d) => { const u = new URL(d.url.slice(1), raiz); return existsSync(u) ? statSync(u).size : -1; });
+comprobar(demosWeb.length > 0 && pesos.every((p) => p > 0), `los ${demosWeb.length} clips de config.json existen en disco`, demosWeb.filter((_, i) => pesos[i] < 0).map((d) => d.url).join(", "));
+comprobar(Math.max(...pesos) <= 150 * 1024 && pesos.reduce((a, b) => a + b, 0) <= 2 * 1024 * 1024, `y pesan poco: máx ${(Math.max(...pesos) / 1024).toFixed(0)} KB, total ${(pesos.reduce((a, b) => a + b, 0) / 1048576).toFixed(2)} MB (límite 150 KB y 2 MB)`);
 
 console.log(fallas ? `\nINTERFAZ ESTÁTICA: ${fallas} fallas` : "\nINTERFAZ ESTÁTICA: sin fallas");
 process.exit(fallas ? 1 : 0);
