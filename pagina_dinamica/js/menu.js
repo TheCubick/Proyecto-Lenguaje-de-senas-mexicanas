@@ -3,6 +3,7 @@
 // que salieron de la pantalla principal. Nunca se ven los dos a la vez. El foco entra al abrirlo y no sale al fondo con Tab; Escape,
 // el botón de cierre o tocar fuera lo cierran y el foco vuelve al botón de la barra.
 import { $, poner } from "./util.js";
+import { S, avisar } from "./estado.js";
 
 const abierto = () => !$("menu").hidden;
 const primero = () => $("menu-cerrar");
@@ -11,6 +12,8 @@ function abrir(si) {
   $("menu").hidden = !si;
   $("menu-fondo").hidden = !si;
   $("btn-menu").setAttribute("aria-expanded", String(si));
+  S.panelAbierto = si;
+  avisar("avanzado", si);                              // estado_ui.js pinta las tarjetas del panel al abrirlo
   if (si) primero().focus();
 }
 

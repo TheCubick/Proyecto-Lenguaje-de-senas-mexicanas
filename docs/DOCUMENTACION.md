@@ -411,7 +411,7 @@ Tras un gesto de cabeza hay un enfriamiento de 1.2 s y las cejas se ignoran 0.8 
 |---|---|---|
 | **Motor** (hilos de cámara y de proceso) | `camara.py`, `main.py` → `classifier_hands`, `classifier_face`, `traductor`, `voice_engine`, `ui_panel` | Leer la cámara, reconocer manos y rostro, escribir el texto, hablar y serializar el estado con las coordenadas de las manos |
 | **Servidor** | `server.py` (FastAPI + uvicorn) | Abrir y cerrar la cámara, servir los archivos estáticos, transmitir el **estado** por WebSocket (`/ws`) y el **video** por MJPEG (`/video_feed`), y recibir las acciones |
-| **Cliente** | `pagina_dinamica/index.html`, `css/` (12 hojas) y `js/` (27 módulos ES) | Aplicación web dinámica de tres vistas (Home, Traducir, Práctica): mostrar el video, dibujar el esqueleto encima, presentar el estado, ofrecer controles, tema visual, accesibilidad y Modo Práctica |
+| **Cliente** | `pagina_dinamica/index.html`, `css/` (13 hojas) y `js/` (27 módulos ES) | Aplicación web dinámica de tres vistas (Home, Traducir, Práctica): mostrar el video, dibujar el esqueleto encima, presentar el estado, ofrecer controles, tema visual, accesibilidad y Modo Práctica |
 
 **Dos canales separados:**
 - **Estado** por WebSocket: JSON de unos 0.5 KB por fotograma sin manos y 1.6 KB con dos manos.
@@ -529,7 +529,7 @@ Lo que falta medir:
 
 ### 2.6 Frontend web
 
-**Implementado.** Es una aplicación web dinámica (no una página estática) de tres vistas tipo app móvil: *Home*, *Traducir* y *Práctica*. Sin frameworks ni paso de compilación: `index.html`, 12 hojas de estilo y 27 módulos ES nativos, ninguno de más de unas 350 líneas (la decisión de stack está en `CLAUDE.md`). Las únicas dependencias externas son las fuentes *Figtree*, *Bricolage Grotesque* y *JetBrains Mono* de Google Fonts; sin conexión a internet se usa la fuente del sistema (*Segoe UI*).
+**Implementado.** Es una aplicación web dinámica (no una página estática) de tres vistas tipo app móvil: *Home*, *Traducir* y *Práctica*. Sin frameworks ni paso de compilación: `index.html`, 13 hojas de estilo y 27 módulos ES nativos, ninguno de más de unas 350 líneas (la decisión de stack está en `CLAUDE.md`). Las únicas dependencias externas son las fuentes *Figtree*, *Bricolage Grotesque* y *JetBrains Mono* de Google Fonts; sin conexión a internet se usa la fuente del sistema (*Segoe UI*).
 
 | Archivo | Contenido |
 |---|---|

@@ -7,6 +7,7 @@ export const MOTOR_LOCAL = new URLSearchParams(location.search).get("motor") ===
 export const RUTA_MOTOR = globalThis.LSM_MOTOR ?? "/web/motor/motor.js";      // las pruebas en Node lo sustituyen
 export const MOVIL = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
   || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   // mismo criterio que web/motor/motor.js
+export const ANDROID = /Android/i.test(navigator.userAgent);   // css/android.css: sin desenfoques ni sombras sobre el visor
 
 export const LADOS = ["Izq", "Der"];
 export const NOMBRE_LADO = { Izq: "Mano izquierda", Der: "Mano derecha" };

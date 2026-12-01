@@ -3,6 +3,7 @@
 // WebSocket, o web/motor/motor.js en el navegador), dibuja el esqueleto encima del video y manda las acciones.
 // Se importa todo desde aquí a propósito: el navegador pide los módulos en paralelo y no de uno en uno.
 import { S, practica } from "./estado.js";
+import { ANDROID } from "./constantes.js";
 import { registrarServiceWorker } from "./pwa.js";
 import { iniciarTema, iniciarAccesibilidad } from "./tema_accesibilidad.js";
 import { iniciarMenu } from "./menu.js";
@@ -25,6 +26,7 @@ import { configurar } from "./configuracion.js";
 
 globalThis.lsm = { S, practica };                      // depurar desde la consola (chrome://inspect): lsm.S.socket, lsm.S.ultimo
 
+document.documentElement.classList.toggle("android", ANDROID);   // css/android.css
 registrarServiceWorker();
 prepararVideo();                                       // con el motor del navegador, el <img> del MJPEG pasa a <video>
 iniciarTema();                                         // primero: deja listos los colores del esqueleto

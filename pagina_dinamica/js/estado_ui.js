@@ -1,11 +1,11 @@
 // Un estado del motor (uno por fotograma) -> toda la interfaz: seña, manos, rostro, texto, sistema y Práctica.
 import { $, poner, atributo } from "./util.js";
-import { S } from "./estado.js";
+import { S, bus } from "./estado.js";
 import { VOZ } from "./constantes.js";
 import { enviar, enviarPreferencias } from "./red.js";
 import { actualizarAviso, estadoConexion, marcarMotor } from "./avisos.js";
 import { iniciarVideo } from "./camara_ui.js";
-import { mostrarSena, mostrarManos } from "./sena_ui.js";
+import { mostrarSena, mostrarMinis, mostrarChips } from "./sena_ui.js";
 import { mostrarRostro, marcarRostro, marcarRendimiento } from "./rostro_ui.js";
 import { mostrarTexto, mostrarDiagnosticoGesto } from "./subtitulos.js";
 import { evaluarPractica } from "./practica_eval.js";
@@ -37,13 +37,23 @@ export function mostrarEstado(e) {
     marcarRendimiento(!!e.navegador.rendimiento);
   }
   mostrarSena(e);
-  mostrarManos(e);
-  mostrarRostro(e);
+  mostrarChips(e);
+  if (S.panelAbierto) pintarPanel(e);                  // las tarjetas de Manos y Rostro están en Avanzado: cerrado, no se ven y no se tocan
   mostrarTexto(e);
   mostrarDiagnosticoGesto(e.gesto, !!e.diagnostico);
   mostrarSistema(e);
   evaluarPractica(e);
 }
+
+function pintarPanel(e) {
+  mostrarMinis(e);
+  mostrarRostro(e);
+}
+
+// Al abrir Avanzado se pinta ya con el último estado, sin esperar al siguiente fotograma (a 7 FPS se notaría)
+bus.addEventListener("avanzado", (ev) => {
+  if (ev.detail && S.ultimo) pintarPanel(S.ultimo);
+});
 
 function mostrarSistema(e) {
   poner($("fps"), e.fps.toFixed(0));

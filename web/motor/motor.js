@@ -28,9 +28,14 @@ const ACCIONES_TEXTO = new Set(["ESPACIO", "BORRAR", "LIMPIAR"]);
 // 107 ms (CPU 176), sin cara 30 ms; primera inferencia (compila sombreadores) ~1.2 s y al arrancar 2-7 s
 const UA = globalThis.navigator?.userAgent ?? "";
 const MOVIL = /Android|iPhone|iPad|iPod|Mobile/i.test(UA) || (/Macintosh/.test(UA) && globalThis.navigator?.maxTouchPoints > 1);
+// Android (cualquier RAM: 2, 4, 6 u 8 GB dan lo mismo; lo que pesa es la GPU y la tubería de Chrome): ver MS_UNA_MANO
+const ANDROID = /Android/i.test(UA);
 const PARAMETROS = new URLSearchParams(globalThis.location?.search ?? "");
-// En el móvil, cámara chica: los modelos reducen a 192-256 px; subir 1080p a WebGL/WASM solo cuesta (GPUs Mali)
-const VIDEO = MOVIL ? { width: { ideal: 480, max: 640 }, height: { ideal: 360, max: 480 }, frameRate: { ideal: 30 } }
+// En el móvil, cámara chica: los modelos reducen a 192-256 px; subir 1080p a WebGL/WASM solo cuesta (GPUs Mali).
+// Android pide 24 FPS (con 7-8 inferencias por segundo sobran; menos fotogramas que decodificar y componer junto a
+// WebGL); iOS corre a 33-35 FPS y no se toca
+const VIDEO = MOVIL ? { width: { ideal: 480, max: 640 }, height: { ideal: 360, max: 480 },
+  frameRate: ANDROID ? { ideal: 24, max: 30 } : { ideal: 30 } }
   : { width: { ideal: 640 }, height: { ideal: 480 } };
 // Lado mayor del lienzo que recibe MediaPipe Manos (0 = el de la cámara, como Python). La cámara del teléfono puede
 // ignorar ideal/max y entregar 640x480 o 1280x720, y subir ese lienzo a WebGL (y leerlo de vuelta con el delegado CPU)
@@ -55,6 +60,13 @@ const FPS_LIGERO = 12;
 const FPS_RENDIMIENTO = 8;
 const SEGUNDOS_VENTANA = 2.0;
 const INTERVALO_SIN_MANOS = 0.2;     // s entre inferencias sin manos a la vista, en modo rendimiento
+// Android, por milisegundos reales y no por RAM: si una ventana de 2 s promedia más de MS_UNA_MANO ms por fotograma
+// procesado (manos + rostro + reglas), baja a 1 mano antes de mirar los FPS. G7 Play: 2 manos 271 ms, 1 mano 84 ms; con
+// 1 mano ya no hay más que bajar aquí y siguen las reglas de FPS. ESPERA_MANOS_MS: lo pedido a Manos (numHands, modelo)
+// espera un fotograma sin manos para no cortar una seña, pero con una mano siempre a la vista se aplica a los 1.5 s
+// (sin esto el G7 se quedaba en 2 manos, 3.5 FPS, mientras hubiera una mano; con 1 mano 8.4)
+const MS_UNA_MANO = 70;
+const ESPERA_MANOS_MS = 1500;
 // ?perf=1: cada 5 s, mediana y p95 de cada etapa en la consola (para comparar configuraciones en chrome://inspect)
 // y marcas manos / rostro / motor en la pestaña Performance (fila Timings)
 const PERF = PARAMETROS.get("perf") === "1";
@@ -368,11 +380,13 @@ export class MotorLocal {
   }
 
   // numHands o modelo de Manos nuevos. No se aplican aquí: reconstruyen el grafo y bloquean el hilo principal, así que
-  // procesar llama a cambiarManos al terminar el primer fotograma sin manos a la vista (no corta una seña)
+  // procesar llama a cambiarManos al terminar el primer fotograma sin manos a la vista (no corta una seña) o, con manos
+  // siempre a la vista, a los ESPERA_MANOS_MS
   pedirManos(cambio, motivo) {
+    if (!this.pedido) this.pedidoDesde = performance.now();
     this.pedido = { ...this.pedido, ...cambio };
-    this.registrar(`manos: pido ${describirManos(cambio)} (${motivo}); va en el primer fotograma sin manos a la vista, `
-      + "con el bucle en pausa");
+    this.registrar(`manos: pido ${describirManos(cambio)} (${motivo}); va en el primer fotograma sin manos a la vista `
+      + `(o a los ${ESPERA_MANOS_MS / 1000} s), con el bucle en pausa`);
   }
 
   // Aplica this.pedido sin tocar MediaPipe con el bucle corriendo ni tener dos instancias de Manos (crear la segunda
@@ -425,6 +439,7 @@ export class MotorLocal {
     await respiro();
     this.ocupado = false;
     this.ventana = null;                                    // la pausa no cuenta para los FPS
+    this.calentando = true;                                 // ni la primera ventana: el grafo nuevo compila sombreadores (1.ª inferencia lenta)
     this.tCuadro = null;
     this.programar();
     this.registrar(`${que}: 4/4 bucle reanudado (pausa total ${msDesde(t0)} ms)`);
@@ -526,7 +541,8 @@ export class MotorLocal {
     this.tAnterior = ahora;
     // El rostro de cada fotograma mientras calibra es pasajero: no cuenta para decidir si el equipo es lento
     const calibrando = rostroCorre && this.rostroCada > 1 && (this.n + 1) % this.rostroCada !== 0;
-    this.vigilar(ahora, calibrando ? (tMotor - tRostro) / 1000 : 0);
+    const pasajero = calibrando ? (tMotor - tRostro) / 1000 : 0;
+    this.vigilar(ahora, pasajero, tFin - tInicio - pasajero * 1000);
     if (this.rendimiento) {                                 // el hilo principal también es de la interfaz
       this.ceder = true;
       this.siguiente = detecciones.length ? 0 : tInicio + INTERVALO_SIN_MANOS * 1000;
@@ -545,7 +561,7 @@ export class MotorLocal {
       + `${this.rostroActivo ? ` en ${nombreDelegado(this.delegadoRostro)}` : ""} · cámara `
       + `${nombreCamara(this.camara)} ${ancho}x${alto}${MOVIL ? " · móvil" : ""}`
       + `${this.rendimiento ? " · MODO RENDIMIENTO" : ""}`
-      + `${this.pedido ? ` · pendiente: ${describirManos(this.pedido)} (al no haber manos a la vista)` : ""}`;
+      + `${this.pedido ? ` · pendiente: ${describirManos(this.pedido)} (sin manos a la vista o a los ${ESPERA_MANOS_MS / 1000} s)` : ""}`;
     estado.diagnostico?.splice(1, 0, `MediaPipe: ${config}`);
     this.emitir(estado);
     if (PERF) {
@@ -554,28 +570,32 @@ export class MotorLocal {
       performance.measure("motor", { start: tMotor, end: tFin });
       this.medir(tiempos, rostroCorre, ahora, config);
     }
-    if (this.pedido && !detecciones.length) this.cambiarManos();   // pausa el bucle; este fotograma ya terminó
+    // pausa el bucle; este fotograma ya terminó (detectForVideo es síncrono: nunca hay dos inferencias a la vez)
+    if (this.pedido && (!detecciones.length || performance.now() - this.pedidoDesde > ESPERA_MANOS_MS)) this.cambiarManos();
   }
 
-  // FPS reales en ventanas de SEGUNDOS_VENTANA. La primera tras abrir la cámara es de calentamiento (MediaPipe compila
-  // sombreadores; no se cambia nada) y una con un hueco (pestaña oculta, cambio de modelo) se descarta. Después:
-  // < FPS_RENDIMIENTO -> modo rendimiento; < FPS_LIGERO -> modelo ligero.
-  // pasajero: segundos de este fotograma que no se repetirán (rostro forzado mientras calibra)
-  vigilar(ahora, pasajero) {
+  // FPS reales en ventanas de SEGUNDOS_VENTANA. La primera tras abrir la cámara o tras reconstruir Manos (cambiarManos) es de
+  // calentamiento (MediaPipe compila sombreadores; no se cambia nada) y una con un hueco (pestaña oculta, cambio de modelo) se descarta. Después:
+  // Android con 2 manos y > MS_UNA_MANO ms por fotograma -> 1 mano; < FPS_RENDIMIENTO -> modo rendimiento; < FPS_LIGERO -> modelo ligero.
+  // pasajero: segundos de este fotograma que no se repetirán (rostro forzado mientras calibra); ms: lo que costó procesarlo, sin ellos
+  vigilar(ahora, pasajero, ms) {
     const v = this.ventana;
-    if (!v) { this.ventana = { t0: ahora, n: 0, pasajero: 0 }; return; }
+    if (!v) { this.ventana = { t0: ahora, n: 0, pasajero: 0, ms: 0 }; return; }
     v.n++;
     v.pasajero += pasajero;
+    v.ms += ms;
     const dt = ahora - v.t0;
     if (dt < SEGUNDOS_VENTANA) return;
-    this.ventana = { t0: ahora, n: 0, pasajero: 0 };
-    const fps = v.n / Math.max(dt - v.pasajero, 1e-3);
+    this.ventana = { t0: ahora, n: 0, pasajero: 0, ms: 0 };
+    const fps = v.n / Math.max(dt - v.pasajero, 1e-3), msMedio = v.ms / v.n;
     if (this.calentando) this.registrar(`calentamiento: ${fps.toFixed(1)} FPS en ${dt.toFixed(1)} s (no cuenta; no se cambia nada)`);
     if (this.calentando || dt > 3 * SEGUNDOS_VENTANA) {
       this.calentando = false;
       return;
     }
-    if (!this.rendimiento && this.modoRendimiento === "auto" && fps < FPS_RENDIMIENTO) {
+    if (ANDROID && this.modoRendimiento === "auto" && this.numManos > 1 && !this.pedido?.numHands && msMedio > MS_UNA_MANO) {
+      this.pedirManos({ numHands: 1 }, `${msMedio.toFixed(0)} ms por fotograma > ${MS_UNA_MANO} en ${dt.toFixed(1)} s`);
+    } else if (!this.rendimiento && this.modoRendimiento === "auto" && fps < FPS_RENDIMIENTO) {
       this.ponerRendimiento(true, `${fps.toFixed(1)} FPS < ${FPS_RENDIMIENTO} en ${dt.toFixed(1)} s`
         + `${v.pasajero ? ` sin contar ${v.pasajero.toFixed(1)} s de calibración del rostro` : ""}`);
     } else if (!this.ligero && fps < FPS_LIGERO) this.aligerar(`${fps.toFixed(1)} FPS < ${FPS_LIGERO}`);

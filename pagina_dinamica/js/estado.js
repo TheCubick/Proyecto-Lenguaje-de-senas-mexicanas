@@ -41,6 +41,7 @@ export const S = {
   estadoPrevio: null,
   diagGesto: null,               // última evaluación del reconocedor de frases: { texto, tono }
   avisoHasta: 0,                 // el aviso «Guardada…» se queda a la vista hasta este instante (ms)
+  panelAbierto: false,           // Avanzado (o el Menú de Home) a la vista: solo entonces se pintan las tarjetas de Manos y Rostro
 };
 
 // Modo Práctica: una letra, una palabra para deletrear o una frase con movimiento (gesto del dataset)

@@ -1,0 +1,21 @@
+/* Android (Chrome; js/main_ui.js pone html.android): MediaPipe corre en la GPU (WebGL) y cada capa con desenfoque, filtro o sombra que
+   se vuelve a pintar junto al video en vivo compite con ella. Medido en el Moto G7 Play (ciclo de 8 s con mano y 2 s sin ella, 50 s):
+   quitar de golpe desenfoques, filtros, sombras, animaciones y transiciones bajó la inferencia de ~98 a ~88 ms y los cuadros de la
+   interfaz de más de 100 ms de 31 % a 14 %. Aquí solo se quita lo que está sobre el visor o se repinta con cada fotograma; el
+   aspecto se mantiene (fondos más opacos en lugar de desenfoque). Las animaciones de un solo uso (sello, anillo al confirmar) no se tocan. */
+
+/* Etiquetas de mano y sello de acierto sobre el video: fondo opaco, sin desenfoque ni brillo; la etiqueta sigue a la mano sin transición */
+html.android .chip-mano { background: rgba(8, 10, 16, .88); backdrop-filter: none; -webkit-backdrop-filter: none; transition: border-color .3s ease; }
+html.android .chip-mano i { box-shadow: none; }
+html.android .chip-barra span { transition: background-color .3s ease; }
+html.android .sello { background: rgba(8, 10, 16, .82); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 0 0 1px rgba(52, 224, 161, .35); }
+html.android .guia-fondo { backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* Marco del visor: solo el borde, sin la sombra grande */
+html.android .lienzo { box-shadow: 0 0 0 1px var(--borde-fuerte); }
+html.android .video.exito .lienzo { box-shadow: 0 0 0 2px var(--verde); }
+
+/* Anillo de la seña: sin filtro de sombra ni transición del trazo (se mueve en cada fotograma); punto «En vivo» y cursor sin brillo ni latido */
+html.android .anillo .progreso { filter: none; transition: stroke .3s ease, opacity .3s ease; }
+html.android .en-vivo[data-conexion="vivo"] i { animation: none; }
+html.android .cursor { box-shadow: none; }

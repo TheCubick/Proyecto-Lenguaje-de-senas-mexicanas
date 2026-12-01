@@ -1,4 +1,4 @@
-// Seña actual con su anillo de hold-to-type, «cómo se hace», y el estado de cada mano (tarjeta mini y etiqueta sobre el video).
+// Seña actual con su anillo de hold-to-type, «cómo se hace», y el estado de cada mano (etiqueta sobre el video y tarjeta mini).
 import { $, poner, atributo, reiniciarAnimacion, nombreSena, fase } from "./util.js";
 import { S } from "./estado.js";
 import { LADOS, NOMBRE_LADO, CIRCUNFERENCIA } from "./constantes.js";
@@ -40,8 +40,8 @@ export function mostrarSena(e) {
   for (const clave in S.guia) S.guia[clave].li.classList.toggle("activa", clave === e.sena);
 }
 
-// Cada mano: tarjeta mini y etiqueta flotante sobre el video
-export function mostrarManos(e) {
+// Tarjeta mini de cada mano (panel Avanzado: estado_ui.js solo la pinta con el panel abierto)
+export function mostrarMinis(e) {
   for (const l of LADOS) {
     const m = e.manos[l];
     const mini = $(`mini-${l}`);
@@ -53,7 +53,13 @@ export function mostrarManos(e) {
       registrada: "Registrada", sostener: "Sosteniendo", mover: "En movimiento", pose: "Haz el trazo",
     }[m.estado] ?? "Detectada");
     mini.querySelector(".mini-barra span").style.width = `${m.estado === "ninguna" ? 0 : m.progreso}%`;
+  }
+}
 
+// Etiqueta flotante de cada mano sobre el video (siempre a la vista)
+export function mostrarChips(e) {
+  for (const l of LADOS) {
+    const m = e.manos[l];
     const chip = $(`chip-${l}`);
     chip.hidden = !m.caja;
     if (m.caja) {

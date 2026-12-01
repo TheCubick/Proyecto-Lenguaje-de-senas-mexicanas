@@ -142,9 +142,17 @@ await avanzar(400, () => practica.aciertos >= 1);
 comprobar(!S.pausado && practica.aciertos === 1 && practica.dominadas.has("A") && $("aciertos").textContent === "1" && $("racha").textContent === "1", "hacer la A suma un acierto y una racha");
 comprobar($("ref").classList.contains("volteada"), "la tarjeta de referencia gira al acertar");
 const conA = ["Izq", "Der"].find((l) => S.ultimo.manos[l].sena === "A");
-comprobar(!!conA && $(`mini-${conA}`).getAttribute("data-estado") === S.ultimo.manos[conA].estado && $(`mini-${conA}`).querySelector(".mini-letra").textContent === "A",
-  "las tarjetas de manos, ahora en Avanzado (cerrado), siguen la mano en vivo", String(conA));
-comprobar($("rostro").getAttribute("data-modo") === (S.ultimo.navegador?.rostro === "apagado" ? "APAGADO" : S.ultimo.rostro.modo), "y la tarjeta del rostro sigue el modo del motor también en Práctica");
+const letraMini = () => $(`mini-${conA}`).querySelector(".mini-letra").textContent;
+comprobar(!!conA && !S.panelAbierto && letraMini() === "–" && $("rostro").getAttribute("data-modo") !== S.ultimo.rostro.modo,
+  "con Avanzado cerrado las tarjetas de Manos y Rostro no se tocan (no se ven; ahorra DOM en cada fotograma)", String(conA));
+$("btn-menu").click();
+comprobar(S.panelAbierto && $(`mini-${conA}`).getAttribute("data-estado") === S.ultimo.manos[conA].estado && letraMini() === "A",
+  "al abrir Avanzado las tarjetas de manos se pintan al instante con el último estado", String(conA));
+comprobar($("rostro").getAttribute("data-modo") === (S.ultimo.navegador?.rostro === "apagado" ? "APAGADO" : S.ultimo.rostro.modo), "y la del rostro sigue el modo del motor también en Práctica");
+await repetir(2);
+comprobar(letraMini() === (S.ultimo.manos[conA].sena ? nombreSena(S.ultimo.manos[conA].sena) : "–"), "y con el panel abierto siguen la mano en vivo");
+$("menu-cerrar").click();
+comprobar(!S.panelAbierto, "al cerrarlo vuelven a quedar quietas");
 
 // ---------- 4. Traducir ----------
 console.log("# Traducir: texto, manos, voltear cámara");
