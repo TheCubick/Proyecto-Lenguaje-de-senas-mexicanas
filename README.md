@@ -89,7 +89,7 @@ Calibrado y probado con **nueve sesiones guiadas** grabadas con la cámara real,
 - Hay preguntas falsas con las cejas mientras haces letras, al mirar la mano o la pantalla.
 - Todo se calibró con una sola persona.
 - La versión del navegador se midió con cámara real solo en un Moto G7 Play (y con un fotograma fijo en otros equipos); sus landmarks pueden diferir un poco de los de Python y en Android de gama baja pasa a una mano para mantener ~8 FPS, así que las frases con dos manos pueden perder precisión (se recupera apagando el Modo rendimiento en Avanzado).
-- En la versión publicada, Práctica reproduce 27 clips cortos de las letras (`pagina_dinamica/video/`); no hay clips de las frases (los videos completos de terceros no se suben) y las muestras propias se guardan solo en ese navegador.
+- En la versión publicada, Práctica reproduce clips cortos de cada letra, palabra, frase y número (191 en `pagina_dinamica/video/`, 9 MB; los videos completos de terceros no se suben) y las muestras propias se guardan solo en ese navegador.
 
 ## Estructura
 

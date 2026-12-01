@@ -114,7 +114,7 @@ comprobar(Elemento.enfocado?.id === "titulo-vista", "al salir de Home el foco pa
 comprobar(await esperar(() => S.socket?.activo), "el motor carga y abre la cámara al entrar", `abiertas=${camara.abiertas}`);
 comprobar(camara.abiertas === abiertasAntes + 1, "la cámara pausada se reabre al entrar (INICIAR)");
 comprobar(S.claves.length > 20 && $("tira").children.length === S.claves.length && $("guia-lista").children.length === S.claves.length, `la guía y la tira se arman con la configuración (${S.claves.length} señas)`);
-const demos = S.demos, claves = Object.keys(demos);
+const demos = S.demos, claves = Object.keys(demos).filter((c) => S.claves.includes(c));   // demos también trae las palabras, frases y números
 const video = $("demo-video"), sinClip = [];
 for (const b of $("tira").children) {
   b.click();

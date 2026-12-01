@@ -139,7 +139,10 @@ comprobar(!cssSinId.length, `los #id de las hojas existen en index.html (${idsEn
 const demosWeb = Object.values(JSON.parse(leer("web/datos/config.json")).demos ?? {});
 const pesos = demosWeb.map((d) => { const u = new URL(d.url.slice(1), raiz); return existsSync(u) ? statSync(u).size : -1; });
 comprobar(demosWeb.length > 0 && pesos.every((p) => p > 0), `los ${demosWeb.length} clips de config.json existen en disco`, demosWeb.filter((_, i) => pesos[i] < 0).map((d) => d.url).join(", "));
-comprobar(Math.max(...pesos) <= 150 * 1024 && pesos.reduce((a, b) => a + b, 0) <= 2 * 1024 * 1024, `y pesan poco: máx ${(Math.max(...pesos) / 1024).toFixed(0)} KB, total ${(pesos.reduce((a, b) => a + b, 0) / 1048576).toFixed(2)} MB (límite 150 KB y 2 MB)`);
+comprobar(Math.max(...pesos) <= 200 * 1024 && pesos.reduce((a, b) => a + b, 0) <= 12 * 1024 * 1024, `y pesan poco: máx ${(Math.max(...pesos) / 1024).toFixed(0)} KB, total ${(pesos.reduce((a, b) => a + b, 0) / 1048576).toFixed(2)} MB (límite 200 KB y 12 MB)`);
+const cfgWeb = JSON.parse(leer("web/datos/config.json"));
+const sinClip = (cfgWeb.gestos ?? []).filter((g) => !cfgWeb.demos?.[g]);
+comprobar(sinClip.length === 0, `todas las palabras, frases y números de Práctica (${cfgWeb.gestos?.length}) tienen su clip`, sinClip.join(", "));
 
 console.log(fallas ? `\nINTERFAZ ESTÁTICA: ${fallas} fallas` : "\nINTERFAZ ESTÁTICA: sin fallas");
 process.exit(fallas ? 1 : 0);
