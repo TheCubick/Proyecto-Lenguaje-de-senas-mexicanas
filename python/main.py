@@ -149,7 +149,7 @@ def capturar(cam, publicar, comandos, detener, traductor=None, voz=None):
                            "manos_ms": round((t_rostro - t_manos) * 1000, 1),
                            "rostro_ms": round((t_motor - t_rostro) * 1000, 1),
                            "motor_ms": round((t_fin - t_motor) * 1000, 1),
-                           "descartados": cam.descartados}
+                            "descartados": cam.descartados}
                 estado = estado_web(traductor, manos, vistas, principal, progreso, fps, voz.estado_web, (ancho, alto),
                                     diagnostico, tiempos)
                 estado["gesto"] = traductor.gestos.web(ahora)    # gesto en curso y, una vez, su evaluación

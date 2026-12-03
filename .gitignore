@@ -2,14 +2,27 @@
 venv/
 .venv/
 env/
+.agents/
 
-# Cachés de Python
+# Claude Code: solo se versiona la skill del proyecto (verificar-lsm); los ajustes locales y las skills de terceros (las restaura `npx skills` desde skills-lock.json) se quedan en la PC
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/verificar-lsm/
+
+# Cachés y temporales
 __pycache__/
 *.py[cod]
+.pytest_cache/
+node_modules/
+*.log
+# Evidencia del MCP de Playwright
+.playwright-mcp/
 
 # Archivos del sistema
 Desktop.ini
 Thumbs.db
+.DS_Store
 
 # Dataset generado y videos de entrada (los videos de terceros no se publican; dataset_config.json sí se versiona)
 dataset/
@@ -24,18 +37,17 @@ pruebas_mobil/
 docs/img/gatito.gif
 # MCP del proyecto (Vercel): quien clone el repo no tiene que aprobarlo
 .mcp.json
-# Skills de terceros (las restaura `npx skills` desde skills-lock.json); la del proyecto, .claude/skills/verificar-lsm, sí se versiona
-.agents/
-.claude/skills/karpathy-guidelines/
-.claude/skills/web-design-guidelines/
 web/pruebas/fixtures/
 .vercel/
 *.mp4
+# Los clips de Práctica sí se versionan; clips.json es un subproducto de python/exportar_clips.py
+!/pagina_dinamica/video/**/*.mp4
+/pagina_dinamica/video/clips.json
 *.webm
 *.mkv
 # Variables locales de Vercel (vercel env pull)
 .env*
 
-#carpetas de img, logos, paleta de colores
-img/
+# Originales de logos y paleta de la raíz (solo la raíz: pagina_dinamica/img/ y docs/img/ sí se versionan)
+/img/
 colors.txt
